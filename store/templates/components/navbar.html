@@ -1,0 +1,50 @@
+<!-- Barra superior reutilizable: logo, buscador, carrito y menu de categorias -->
+<!-- data-ruta: main.js lo convierte en un enlace correcto desde cualquier carpeta -->
+<div class="topbar">
+
+  <!-- Franja de avisos -->
+  <div class="topbar__aviso">Compra segura · Boleta con cada compra · Stock siempre actualizado</div>
+
+  <div class="topbar__main contenedor">
+
+    <!-- Boton de menu (solo se ve en celulares) -->
+    <button class="topbar__menu" type="button" data-menu aria-label="Abrir menú">☰</button>
+
+    <!-- Logo: vuelve al inicio -->
+    <a href="#" data-ruta="index.html" class="logo" aria-label="Ichiban Store, inicio">
+      <span class="logo__kanji">一番</span>
+      <span class="logo__texto">Ichiban<small>Store</small></span>
+    </a>
+
+    <!-- Buscador: envia la busqueda al catalogo -->
+    <form class="buscador" role="search" data-accion="pages/catalogo.html" method="get">
+      <label for="buscar-menu" class="solo-lectores">Buscar productos</label>
+      <input type="search" id="buscar-menu" name="q" placeholder="Busca figuras, mangas, cartas o refrescos" maxlength="60">
+      <button type="submit">Buscar</button>
+    </form>
+
+    <!-- Ingresar y carrito -->
+    <div class="acciones">
+      <a href="#" data-ruta="pages/login.html" class="accion accion--texto">Ingresar</a>
+      <a href="#" data-ruta="pages/carrito.html" class="accion">Carrito <span id="contador-carrito" class="contador">0</span></a>
+    </div>
+
+  </div>
+
+  <!-- Menu de categorias y secciones -->
+  <nav class="menu" aria-label="Menú principal">
+    <ul>
+      <li><a href="#" data-ruta="index.html">Inicio</a></li>
+      <li><a href="#" data-ruta="pages/catalogo.html">Catálogo</a></li>
+      <li><a href="#" data-ruta="pages/catalogo.html?categoria=figuras">Figuras</a></li>
+      <li><a href="#" data-ruta="pages/catalogo.html?categoria=mangas">Mangas</a></li>
+      <li><a href="#" data-ruta="pages/catalogo.html?categoria=cartas">Cartas</a></li>
+      <li><a href="#" data-ruta="pages/catalogo.html?categoria=refrescos">Refrescos</a></li>
+      <li><a href="#" data-ruta="pages/catalogo.html?oferta=1">Ofertas</a></li>
+      <li><a href="#" data-ruta="pages/mis-compras.html">Mis compras</a></li>
+      <li><a href="#" data-ruta="pages/perfil.html">Perfil</a></li>
+      <li><a href="#" data-ruta="pages/contacto.html">Contacto</a></li>
+    </ul>
+  </nav>
+
+</div>

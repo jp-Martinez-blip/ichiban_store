@@ -1,0 +1,21 @@
+<!-- Seccion de resenas de un producto -->
+<section class="resenas">
+  <h2>Reseñas</h2>
+
+  <!-- Lista donde se muestran las resenas (texto seguro, sin XSS) -->
+  <div id="lista-resenas">
+    <p class="sin-resenas">Aún no hay reseñas. ¡Sé el primero en opinar!</p>
+  </div>
+
+  <!-- Formulario para escribir una resena -->
+  <form class="formulario" data-validar="resena" novalidate>
+
+    <div class="campo">
+      <label for="comentario">Tu comentario</label>
+      <textarea id="comentario" name="comentario" rows="3" maxlength="500"></textarea>
+      <span class="error" data-error-para="comentario"></span>
+    </div>
+
+    <button class="boton" type="submit">Publicar reseña</button>
+  </form>
+</section>

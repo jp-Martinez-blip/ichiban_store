@@ -1,0 +1,31 @@
+<!-- Plantilla de referencia de la tarjeta de producto -->
+<!-- tienda.js crea esta misma estructura con crearTarjeta(), usando textContent (sin XSS) -->
+<article class="producto">
+
+  <!-- Imagen o arte del producto: el color depende de la categoria -->
+  <a class="producto__arte arte--figuras" href="pages/producto.html?id=1">
+    <span class="producto__glifo">像</span>
+
+    <!-- Insignias: oferta, ultimas unidades o agotado -->
+    <div class="producto__insignias">
+      <span class="insignia insignia--oferta">-17%</span>
+    </div>
+  </a>
+
+  <div class="producto__cuerpo">
+
+    <!-- Categoria y nombre -->
+    <p class="producto__categoria">Figuras</p>
+    <h3 class="producto__nombre"><a href="pages/producto.html?id=1">Nombre del producto</a></h3>
+
+    <!-- Precio actual y precio anterior (si hay oferta) -->
+    <p class="precio">
+      <span class="precio__actual">$24.990</span>
+      <span class="precio__anterior">$29.990</span>
+    </p>
+
+    <!-- Boton para agregar al carrito -->
+    <button class="boton boton--chico" type="button">Agregar al carrito</button>
+
+  </div>
+</article>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mis compras | Ichiban Store</title>
+
+  <!-- Estilos: primero las variables, luego los estilos generales -->
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+
+<body data-base=".." data-pagina="mis-compras">
+
+  <!-- Barra superior: logo, buscador y menu (components/navbar.html) -->
+  <div id="navbar"></div>
+
+  <!-- Contenido principal -->
+  <main>
+    <div class="contenedor">
+
+      <h1 class="titulo-pagina">Mis compras</h1>
+
+      <div class="tabla-contenedor">
+        <table>
+          <thead>
+            <tr><th>N° boleta</th><th>Fecha</th><th>Total</th><th>Estado</th></tr>
+          </thead>
+          <tbody>
+            <!-- Las boletas se cargaran desde el servidor -->
+            <tr><td class="vacio-celda" colspan="4">Aún no tienes compras. Cuando compres, tus boletas aparecerán aquí.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="aviso">Cada cliente solo ve sus propias boletas (el servidor lo verifica).</p>
+    </div>
+  </main>
+
+  <!-- Pie de pagina (components/footer.html) -->
+  <footer id="footer"></footer>
+
+  <!-- Scripts: sin JavaScript escrito dentro del HTML -->
+  <script src="../js/componentes-respaldo.js"></script>
+  <script src="../js/productos-demo.js"></script>
+  <script src="../js/carrito.js"></script>
+  <script src="../js/seguridad.js"></script>
+  <script src="../js/validacion.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/tienda.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carrito | Ichiban Store</title>
+
+  <!-- Estilos: primero las variables, luego los estilos generales -->
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+
+<body data-base=".." data-pagina="carrito">
+
+  <!-- Barra superior: logo, buscador y menu (components/navbar.html) -->
+  <div id="navbar"></div>
+
+  <!-- Contenido principal -->
+  <main>
+    <div class="contenedor">
+
+      <h1 class="titulo-pagina">Carrito de compras</h1>
+
+      <!-- Carrito vacio -->
+      <div id="carrito-vacio" hidden>
+        <p class="aviso">Tu carrito está vacío. <a href="catalogo.html">Ver el catálogo</a></p>
+      </div>
+
+      <!-- Carrito con productos -->
+      <div class="carrito" id="carrito-contenido" hidden>
+
+        <div class="tabla-contenedor">
+          <table>
+            <thead>
+              <tr><th>Producto</th><th>Precio</th><th>Cantidad</th><th>Subtotal</th><th></th></tr>
+            </thead>
+            <tbody id="carrito-filas"></tbody>
+          </table>
+        </div>
+
+        <aside class="resumen">
+          <div class="resumen__fila"><span>Total</span><span id="carrito-total">$0</span></div>
+          <button class="boton" type="button" disabled>Ir a pagar</button>
+          <small>El pago se conectará con una pasarela segura. El total y el stock se recalculan siempre en el servidor.</small>
+        </aside>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Pie de pagina (components/footer.html) -->
+  <footer id="footer"></footer>
+
+  <!-- Scripts: sin JavaScript escrito dentro del HTML -->
+  <script src="../js/componentes-respaldo.js"></script>
+  <script src="../js/productos-demo.js"></script>
+  <script src="../js/carrito.js"></script>
+  <script src="../js/seguridad.js"></script>
+  <script src="../js/validacion.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/tienda.js"></script>
+
+</body>
+</html>

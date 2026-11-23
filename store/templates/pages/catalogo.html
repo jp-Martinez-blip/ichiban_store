@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catálogo | Ichiban Store</title>
+
+  <!-- Estilos: primero las variables, luego los estilos generales -->
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+
+<body data-base=".." data-pagina="catalogo">
+
+  <!-- Barra superior: logo, buscador y menu (components/navbar.html) -->
+  <div id="navbar"></div>
+
+  <!-- Contenido principal -->
+  <main>
+    <div class="contenedor">
+
+      <h1 class="titulo-pagina">Catálogo</h1>
+
+      <!-- Filtros: busqueda, orden, stock y categorias -->
+      <section class="filtros">
+        <div class="filtros__fila">
+          <div class="campo campo--buscar">
+            <label for="buscar-catalogo">Buscar en el catálogo</label>
+            <input type="search" id="buscar-catalogo" placeholder="Ej: manga, figura, ramune" maxlength="60">
+          </div>
+
+          <div class="campo">
+            <label for="orden">Ordenar por</label>
+            <select id="orden">
+              <option value="novedad">Más nuevos</option>
+              <option value="precio-asc">Precio: menor a mayor</option>
+              <option value="precio-desc">Precio: mayor a menor</option>
+            </select>
+          </div>
+
+          <label class="check"><input type="checkbox" id="solo-stock"> Solo con stock</label>
+        </div>
+
+        <div class="chips">
+          <button class="chip activo" type="button" data-categoria="todas">Todas</button>
+          <button class="chip" type="button" data-categoria="figuras">Figuras</button>
+          <button class="chip" type="button" data-categoria="mangas">Mangas</button>
+          <button class="chip" type="button" data-categoria="cartas">Cartas</button>
+          <button class="chip" type="button" data-categoria="refrescos">Refrescos</button>
+          <button class="chip" type="button" data-categoria="ofertas">Ofertas</button>
+        </div>
+      </section>
+
+      <!-- Resultados (los productos se dibujan desde js/tienda.js) -->
+      <p class="resultados" id="resultados"></p>
+      <section class="grilla-productos" id="grilla-catalogo"></section>
+      <p class="aviso">Productos de ejemplo. Se reemplazarán por los del servidor cuando esté conectado.</p>
+    </div>
+  </main>
+
+  <!-- Pie de pagina (components/footer.html) -->
+  <footer id="footer"></footer>
+
+  <!-- Scripts: sin JavaScript escrito dentro del HTML -->
+  <script src="../js/componentes-respaldo.js"></script>
+  <script src="../js/productos-demo.js"></script>
+  <script src="../js/carrito.js"></script>
+  <script src="../js/seguridad.js"></script>
+  <script src="../js/validacion.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/tienda.js"></script>
+
+</body>
+</html>

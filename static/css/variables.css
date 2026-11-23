@@ -1,0 +1,43 @@
+/* Variables globales: se cambian aqui y afectan a todo el sitio */
+/* Paleta: solo negro, blanco y tonos de gris (tinta y papel, como un manga) */
+:root {
+
+  /* Colores principales */
+  --color-primario: #111111;          /* negro tinta: botones y detalles */
+  --color-primario-oscuro: #000000;
+  --color-acento: #d9d9d9;            /* gris claro para destacar sobre fondos oscuros */
+  --color-tinta: #111111;             /* negro (barras y portada) */
+  --color-tinta-2: #2b2b2b;           /* gris muy oscuro */
+
+  /* Colores de fondo y texto */
+  --color-fondo: #f2f2f2;
+  --color-superficie: #ffffff;
+  --color-texto: #111111;
+  --color-texto-suave: #595959;
+  --color-borde: #cfcfcf;
+  --color-borde-fuerte: #767676;      /* bordes de campos y botones de filtro */
+
+  /* Estados: tambien se distinguen por el texto y el estilo, no solo por el color */
+  --color-exito: #2b2b2b;
+  --color-aviso: #595959;
+  --color-error: #000000;
+
+  /* Tono de cada categoria (dos tonos para el degradado; la trama la define styles.css) */
+  --figuras-1: #1a1a1a;   --figuras-2: #4d4d4d;
+  --mangas-1: #000000;    --mangas-2: #333333;
+  --cartas-1: #2b2b2b;    --cartas-2: #666666;
+  --refrescos-1: #404040; --refrescos-2: #7a7a7a;
+
+  /* Tipografia */
+  --fuente-base: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --fuente-japones: "Yu Gothic", "Hiragino Sans", "Noto Sans CJK JP", "Noto Sans JP", sans-serif;
+
+  /* Espacios, formas y sombras */
+  --espacio: 16px;
+  --espacio-grande: 32px;
+  --radio: 14px;
+  --radio-chico: 8px;
+  --ancho-max: 1180px;
+  --sombra: 0 6px 20px rgba(0, 0, 0, 0.10);
+  --sombra-fuerte: 0 12px 32px rgba(0, 0, 0, 0.22);
+}
