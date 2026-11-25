@@ -1,49 +1,39 @@
-<!-- Pie de pagina reutilizable en todas las paginas -->
-<div class="pie">
-
-  <!-- Columnas de enlaces -->
+<footer class="pie">
   <div class="pie__columnas contenedor">
-
     <div class="pie__marca">
       <h4>Ichiban Store</h4>
-      <p>Figuras, mangas, cartas y refrescos para fans del anime. Compra fácil, paga seguro y revisa tus boletas cuando quieras.</p>
+      <p>Figuras, mangas, cartas y refrescos para fans del anime. Compras simuladas con stock actualizado.</p>
     </div>
-
     <div>
       <h4>Tienda</h4>
       <ul>
-        <li><a href="#" data-ruta="pages/catalogo.html">Catálogo</a></li>
-        <li><a href="#" data-ruta="pages/catalogo.html?categoria=figuras">Figuras</a></li>
-        <li><a href="#" data-ruta="pages/catalogo.html?categoria=mangas">Mangas</a></li>
-        <li><a href="#" data-ruta="pages/catalogo.html?categoria=cartas">Cartas</a></li>
-        <li><a href="#" data-ruta="pages/catalogo.html?categoria=refrescos">Refrescos</a></li>
+        <li><a href="{% url 'store:catalogo' %}">Catálogo</a></li>
+        <li><a href="{% url 'store:catalogo' %}?categoria=figuras">Figuras</a></li>
+        <li><a href="{% url 'store:catalogo' %}?categoria=mangas">Mangas</a></li>
+        <li><a href="{% url 'store:catalogo' %}?categoria=cartas">Cartas</a></li>
+        <li><a href="{% url 'store:catalogo' %}?categoria=refrescos">Refrescos</a></li>
       </ul>
     </div>
-
     <div>
       <h4>Mi cuenta</h4>
       <ul>
-        <li><a href="#" data-ruta="pages/login.html">Ingresar</a></li>
-        <li><a href="#" data-ruta="pages/registro.html">Crear cuenta</a></li>
-        <li><a href="#" data-ruta="pages/perfil.html">Mi perfil</a></li>
-        <li><a href="#" data-ruta="pages/mis-compras.html">Mis compras</a></li>
-        <li><a href="#" data-ruta="pages/carrito.html">Carrito</a></li>
+        {% if user.is_authenticated %}
+          <li><a href="{% url 'store:perfil' %}">Mi perfil</a></li>
+          <li><a href="{% url 'store:mis_compras' %}">Mis compras</a></li>
+        {% else %}
+          <li><a href="{% url 'store:login' %}">Ingresar</a></li>
+          <li><a href="{% url 'store:registro' %}">Crear cuenta</a></li>
+        {% endif %}
+        <li><a href="{% url 'store:carrito' %}">Carrito</a></li>
       </ul>
     </div>
-
     <div>
       <h4>Ayuda</h4>
-      <ul>
-        <li><a href="#" data-ruta="pages/contacto.html">Contacto</a></li>
-      </ul>
+      <ul><li><a href="{% url 'store:contacto' %}">Contacto</a></li></ul>
     </div>
-
   </div>
-
-  <!-- Derechos y nota academica -->
   <div class="pie__legal contenedor">
     <p>© 2026 Ichiban Store. Todos los derechos reservados.</p>
     <p>Proyecto académico · Taller de Diseño y Desarrollo de Soluciones · INACAP</p>
   </div>
-
-</div>
+</footer>

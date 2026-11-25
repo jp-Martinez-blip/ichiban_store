@@ -1,58 +1,11 @@
-<!DOCTYPE html>
-<html lang="es">
+{% extends "base.html" %}
 
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Registro de ventas | Ichiban Store</title>
+{% block title %}Ventas simuladas | Ichiban Store{% endblock %}
 
-  <!-- Estilos: primero las variables, luego los estilos generales -->
-  <link rel="stylesheet" href="../../css/variables.css">
-  <link rel="stylesheet" href="../../css/styles.css">
-</head>
-
-<body data-base="../.." data-pagina="admin-ventas">
-
-  <!-- Barra superior: logo, buscador y menu (components/navbar.html) -->
-  <div id="navbar"></div>
-
-  <!-- Contenido principal -->
-  <main>
-    <div class="contenedor">
-
-      <h1 class="titulo-pagina">Registro de ventas</h1>
-      <nav class="admin-nav" aria-label="Administración">
-        <a href="panel.html">Panel</a>
-        <a href="productos.html">Productos</a>
-        <a href="inventario.html">Inventario</a>
-        <a href="ventas.html" class="activo">Ventas</a>
-        <a href="usuarios.html">Usuarios</a>
-        <a href="reportes.html">Reportes</a>
-      </nav>
-      <p class="aviso">Esta pantalla es solo de interfaz. El acceso real lo controla el servidor según el rol. Administrador y vendedor registran ventas y emiten boletas.</p>
-      <br>
-      <div class="tabla-contenedor">
-        <table>
-          <thead><tr><th>N° boleta</th><th>Cliente</th><th>Total</th><th>Fecha</th></tr></thead>
-          <tbody>
-            <tr><td class="vacio-celda" colspan="4">Aún no hay ventas registradas.</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </main>
-
-  <!-- Pie de pagina (components/footer.html) -->
-  <footer id="footer"></footer>
-
-  <!-- Scripts: sin JavaScript escrito dentro del HTML -->
-  <script src="../../js/componentes-respaldo.js"></script>
-  <script src="../../js/productos-demo.js"></script>
-  <script src="../../js/carrito.js"></script>
-  <script src="../../js/seguridad.js"></script>
-  <script src="../../js/validacion.js"></script>
-  <script src="../../js/main.js"></script>
-  <script src="../../js/tienda.js"></script>
-
-</body>
-</html>
+{% block content %}
+<div class="contenedor">
+  <h1 class="titulo-pagina">Ventas simuladas</h1>
+  {% include "components/admin-nav.html" %}
+  <p class="aviso">El registro de ventas y boletas queda pendiente para una etapa posterior. El carrito actual no genera compras.</p>
+</div>
+{% endblock %}

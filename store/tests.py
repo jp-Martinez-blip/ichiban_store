@@ -51,6 +51,24 @@ class CatalogoTests(TestCase):
 
         self.assertEqual(respuesta.status_code, 404)
 
+    def test_detalle_muestra_producto_y_formulario_de_resena(self):
+        respuesta = self.client.get(reverse("store:producto"), {"id": self.manga.pk})
+
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertContains(respuesta, self.manga.nombre)
+        self.assertContains(respuesta, 'name="comentario"')
+        self.assertContains(respuesta, 'name="csrfmiddlewaretoken"')
+
+    def test_plantilla_del_catalogo_usa_datos_y_recursos_de_django(self):
+        respuesta = self.client.get(reverse("store:catalogo"))
+
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertContains(respuesta, "/static/css/styles.css")
+        self.assertContains(respuesta, "Manga Japonés")
+        self.assertContains(respuesta, 'name="csrfmiddlewaretoken"')
+        self.assertContains(respuesta, "/static/js/menu.js")
+        self.assertNotContains(respuesta, "productos-demo.js")
+
 
 class CarritoTests(TestCase):
     def setUp(self):
@@ -92,6 +110,22 @@ class CarritoTests(TestCase):
         self.assertEqual(respuesta.context["filas_carrito"], [])
         self.assertEqual(self.client.session["ichiban_carrito"], [])
 
+    def test_tarjeta_de_producto_agrega_al_carrito_desde_el_catalogo(self):
+        respuesta = self.client.post(
+            reverse("store:carrito"),
+            {
+                "accion": "agregar",
+                "producto_id": self.producto.pk,
+                "cantidad": 1,
+            },
+        )
+
+        self.assertRedirects(respuesta, reverse("store:carrito"))
+        self.assertEqual(
+            self.client.session["ichiban_carrito"],
+            [{"id": self.producto.pk, "cantidad": 1}],
+        )
+
 
 class FormulariosTests(TestCase):
     def test_registro_crea_y_autentica_usuario(self):
@@ -123,6 +157,30 @@ class FormulariosTests(TestCase):
 
         self.assertRedirects(respuesta, reverse("store:catalogo"))
         self.assertTrue(respuesta.wsgi_request.user.is_authenticated)
+
+    def test_login_respeta_siguiente_ruta_local_y_rechaza_destino_externo(self):
+        User.objects.create_user(
+            username="cliente123",
+            email="cliente@example.com",
+            password="UnaclaveSegura987!",
+        )
+        credenciales = {
+            "email": "cliente@example.com",
+            "password": "UnaclaveSegura987!",
+        }
+
+        respuesta_local = self.client.post(
+            reverse("store:login") + "?next=/pages/perfil.html",
+            {**credenciales, "next": "/pages/perfil.html"},
+        )
+        self.assertRedirects(respuesta_local, reverse("store:perfil"))
+
+        self.client.logout()
+        respuesta_externa = self.client.post(
+            reverse("store:login"),
+            {**credenciales, "next": "https://example.com/"},
+        )
+        self.assertRedirects(respuesta_externa, reverse("store:catalogo"))
 
     def test_contacto_y_resena_se_guardan_con_validacion_de_servidor(self):
         producto = Producto.objects.create(
@@ -184,3 +242,48 @@ class AdministracionTests(TestCase):
             producto.stock * producto.precio for producto in Producto.objects.all()
         )
         self.assertEqual(respuesta.context["valor_total"], valor_esperado)
+
+    def test_paginas_administrativas_renderizan_datos_desde_django(self):
+        producto = Producto.objects.create(
+            nombre="Figura de administración",
+            categoria=Producto.Categoria.FIGURAS,
+            precio=3000,
+            stock=2,
+        )
+        administrador = User.objects.create_superuser(
+            username="admin",
+            email="admin@example.com",
+            password="ClaveSegura987!",
+        )
+        self.client.force_login(administrador)
+
+        rutas = (
+            ("store:admin_panel", "Panel de administración"),
+            ("store:admin_productos", producto.nombre),
+            ("store:admin_inventario", producto.nombre),
+            ("store:admin_reportes", "Valor del inventario"),
+            ("store:admin_usuarios", "admin@example.com"),
+            ("store:admin_ventas", "El registro de ventas y boletas queda pendiente"),
+        )
+        for nombre_ruta, contenido in rutas:
+            with self.subTest(ruta=nombre_ruta):
+                respuesta = self.client.get(reverse(nombre_ruta))
+                self.assertEqual(respuesta.status_code, 200)
+                self.assertContains(respuesta, contenido)
+
+
+class PaginasIntegradasTests(TestCase):
+    def test_paginas_publicas_renderizan_plantillas_django(self):
+        rutas = (
+            "store:catalogo",
+            "store:carrito",
+            "store:contacto",
+            "store:login",
+            "store:registro",
+        )
+        for nombre_ruta in rutas:
+            with self.subTest(ruta=nombre_ruta):
+                respuesta = self.client.get(reverse(nombre_ruta))
+                self.assertEqual(respuesta.status_code, 200)
+                self.assertContains(respuesta, "/static/css/variables.css")
+                self.assertContains(respuesta, "Ichiban Store")

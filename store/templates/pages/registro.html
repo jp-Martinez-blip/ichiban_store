@@ -1,66 +1,39 @@
-<!DOCTYPE html>
-<html lang="es">
+{% extends "base.html" %}
 
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Crear cuenta | Ichiban Store</title>
+{% block title %}Crear cuenta | Ichiban Store{% endblock %}
 
-  <!-- Estilos: primero las variables, luego los estilos generales -->
-  <link rel="stylesheet" href="../css/variables.css">
-  <link rel="stylesheet" href="../css/styles.css">
-</head>
-
-<body data-base=".." data-pagina="registro">
-
-  <!-- Barra superior: logo, buscador y menu (components/navbar.html) -->
-  <div id="navbar"></div>
-
-  <!-- Contenido principal -->
-  <main>
-    <div class="contenedor">
-
-      <div class="auth">
-        <div class="auth__tarjeta">
-          <h1>Crear cuenta</h1>
-
-          <form class="formulario" data-validar="registro" novalidate>
+{% block content %}
+<div class="contenedor">
+  <div class="auth">
+    <div class="auth__tarjeta">
+      <h1>Crear cuenta</h1>
+      <form class="formulario" method="post">
+        {% csrf_token %}
         <div class="campo">
-          <label for="username">Nombre de usuario</label>
-          <input type="text" id="username" name="username" autocomplete="username">
-          <span class="error" data-error-para="username"></span>
+          <label for="{{ formulario.username.id_for_label }}">Nombre de usuario</label>
+          {{ formulario.username }}
+          {% for error in formulario.username.errors %}<span class="error">{{ error }}</span>{% endfor %}
         </div>
         <div class="campo">
-          <label for="email">Correo</label>
-          <input type="email" id="email" name="email" autocomplete="email">
-          <span class="error" data-error-para="email"></span>
+          <label for="{{ formulario.email.id_for_label }}">Correo</label>
+          {{ formulario.email }}
+          {% for error in formulario.email.errors %}<span class="error">{{ error }}</span>{% endfor %}
         </div>
         <div class="campo">
-          <label for="password">Contraseña (mínimo 8 caracteres)</label>
-          <input type="password" id="password" name="password" autocomplete="new-password">
-          <span class="error" data-error-para="password"></span>
+          <label for="{{ formulario.password1.id_for_label }}">Contraseña (mínimo 8 caracteres)</label>
+          {{ formulario.password1 }}
+          {% for error in formulario.password1.errors %}<span class="error">{{ error }}</span>{% endfor %}
         </div>
-
-            <button class="boton" type="submit">Crear cuenta</button>
-          </form>
-
-          <p>¿Ya tienes cuenta? <a href="login.html">Ingresa</a></p>
+        <div class="campo">
+          <label for="{{ formulario.password2.id_for_label }}">Confirma tu contraseña</label>
+          {{ formulario.password2 }}
+          {% for error in formulario.password2.errors %}<span class="error">{{ error }}</span>{% endfor %}
         </div>
-      </div>
+        {% for error in formulario.non_field_errors %}<p class="error">{{ error }}</p>{% endfor %}
+        <button class="boton" type="submit">Crear cuenta</button>
+      </form>
+      <p>¿Ya tienes cuenta? <a href="{% url 'store:login' %}">Ingresa</a></p>
     </div>
-  </main>
-
-  <!-- Pie de pagina (components/footer.html) -->
-  <footer id="footer"></footer>
-
-  <!-- Scripts: sin JavaScript escrito dentro del HTML -->
-  <script src="../js/componentes-respaldo.js"></script>
-  <script src="../js/productos-demo.js"></script>
-  <script src="../js/carrito.js"></script>
-  <script src="../js/seguridad.js"></script>
-  <script src="../js/validacion.js"></script>
-  <script src="../js/main.js"></script>
-  <script src="../js/tienda.js"></script>
-
-</body>
-</html>
+  </div>
+</div>
+{% endblock %}

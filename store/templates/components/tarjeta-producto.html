@@ -1,31 +1,35 @@
-<!-- Plantilla de referencia de la tarjeta de producto -->
-<!-- tienda.js crea esta misma estructura con crearTarjeta(), usando textContent (sin XSS) -->
+{% load store_tags %}
 <article class="producto">
-
-  <!-- Imagen o arte del producto: el color depende de la categoria -->
-  <a class="producto__arte arte--figuras" href="pages/producto.html?id=1">
-    <span class="producto__glifo">像</span>
-
-    <!-- Insignias: oferta, ultimas unidades o agotado -->
+  <a class="producto__arte arte--{{ producto.categoria }}" href="{% url 'store:producto' %}?id={{ producto.pk }}" aria-label="{{ producto.nombre }}">
+    <span class="producto__glifo">{{ producto.categoria|glifo }}</span>
     <div class="producto__insignias">
-      <span class="insignia insignia--oferta">-17%</span>
+      {% if producto.precio_anterior %}
+        <span class="insignia insignia--oferta">-{{ producto|descuento }}%</span>
+      {% endif %}
+      {% if producto.stock == 0 %}
+        <span class="insignia insignia--agotado">Agotado</span>
+      {% elif producto.stock <= 3 %}
+        <span class="insignia insignia--bajo">Últimas {{ producto.stock }} unidades</span>
+      {% endif %}
     </div>
   </a>
-
   <div class="producto__cuerpo">
-
-    <!-- Categoria y nombre -->
-    <p class="producto__categoria">Figuras</p>
-    <h3 class="producto__nombre"><a href="pages/producto.html?id=1">Nombre del producto</a></h3>
-
-    <!-- Precio actual y precio anterior (si hay oferta) -->
+    <p class="producto__categoria">{{ producto.get_categoria_display }}</p>
+    <h2 class="producto__nombre"><a href="{% url 'store:producto' %}?id={{ producto.pk }}">{{ producto.nombre }}</a></h2>
     <p class="precio">
-      <span class="precio__actual">$24.990</span>
-      <span class="precio__anterior">$29.990</span>
+      <span class="precio__actual">{{ producto.precio|clp }}</span>
+      {% if producto.precio_anterior %}
+        <span class="precio__anterior">{{ producto.precio_anterior|clp }}</span>
+      {% endif %}
     </p>
-
-    <!-- Boton para agregar al carrito -->
-    <button class="boton boton--chico" type="button">Agregar al carrito</button>
-
+    <form action="{% url 'store:carrito' %}" method="post">
+      {% csrf_token %}
+      <input type="hidden" name="accion" value="agregar">
+      <input type="hidden" name="producto_id" value="{{ producto.pk }}">
+      <input type="hidden" name="cantidad" value="1">
+      <button class="boton boton--chico" type="submit" {% if not producto.stock %}disabled{% endif %}>
+        {% if producto.stock %}Agregar al carrito{% else %}Sin stock{% endif %}
+      </button>
+    </form>
   </div>
 </article>

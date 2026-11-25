@@ -1,58 +1,26 @@
-<!DOCTYPE html>
-<html lang="es">
+{% extends "base.html" %}
 
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mi perfil | Ichiban Store</title>
+{% block title %}Mi perfil | Ichiban Store{% endblock %}
 
-  <!-- Estilos: primero las variables, luego los estilos generales -->
-  <link rel="stylesheet" href="../css/variables.css">
-  <link rel="stylesheet" href="../css/styles.css">
-</head>
-
-<body data-base=".." data-pagina="perfil">
-
-  <!-- Barra superior: logo, buscador y menu (components/navbar.html) -->
-  <div id="navbar"></div>
-
-  <!-- Contenido principal -->
-  <main>
-    <div class="contenedor">
-
-      <h1 class="titulo-pagina">Mi perfil</h1>
-
-      <!-- Solo el propio usuario puede ver y editar su perfil -->
-      <div class="panel">
-        <form class="formulario" data-validar="perfil" novalidate>
-        <div class="campo">
-          <label for="username">Nombre de usuario</label>
-          <input type="text" id="username" name="username" >
-          <span class="error" data-error-para="username"></span>
-        </div>
-        <div class="campo">
-          <label for="email">Correo</label>
-          <input type="email" id="email" name="email" >
-          <span class="error" data-error-para="email"></span>
-        </div>
-
-          <button class="boton" type="submit">Guardar cambios</button>
-        </form>
+{% block content %}
+<div class="contenedor">
+  <h1 class="titulo-pagina">Mi perfil</h1>
+  <div class="panel">
+    <form class="formulario" method="post">
+      {% csrf_token %}
+      <div class="campo">
+        <label for="{{ formulario.username.id_for_label }}">Nombre de usuario</label>
+        {{ formulario.username }}
+        {% for error in formulario.username.errors %}<span class="error">{{ error }}</span>{% endfor %}
       </div>
-    </div>
-  </main>
-
-  <!-- Pie de pagina (components/footer.html) -->
-  <footer id="footer"></footer>
-
-  <!-- Scripts: sin JavaScript escrito dentro del HTML -->
-  <script src="../js/componentes-respaldo.js"></script>
-  <script src="../js/productos-demo.js"></script>
-  <script src="../js/carrito.js"></script>
-  <script src="../js/seguridad.js"></script>
-  <script src="../js/validacion.js"></script>
-  <script src="../js/main.js"></script>
-  <script src="../js/tienda.js"></script>
-
-</body>
-</html>
+      <div class="campo">
+        <label for="{{ formulario.email.id_for_label }}">Correo</label>
+        {{ formulario.email }}
+        {% for error in formulario.email.errors %}<span class="error">{{ error }}</span>{% endfor %}
+      </div>
+      {% for error in formulario.non_field_errors %}<p class="error">{{ error }}</p>{% endfor %}
+      <button class="boton" type="submit">Guardar cambios</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

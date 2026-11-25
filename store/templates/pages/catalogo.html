@@ -1,75 +1,58 @@
-<!DOCTYPE html>
-<html lang="es">
+{% extends "base.html" %}
+{% load store_tags %}
 
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Catálogo | Ichiban Store</title>
+{% block title %}Catálogo | Ichiban Store{% endblock %}
 
-  <!-- Estilos: primero las variables, luego los estilos generales -->
-  <link rel="stylesheet" href="../css/variables.css">
-  <link rel="stylesheet" href="../css/styles.css">
-</head>
+{% block content %}
+<div class="contenedor">
+  <h1 class="titulo-pagina">Catálogo</h1>
 
-<body data-base=".." data-pagina="catalogo">
-
-  <!-- Barra superior: logo, buscador y menu (components/navbar.html) -->
-  <div id="navbar"></div>
-
-  <!-- Contenido principal -->
-  <main>
-    <div class="contenedor">
-
-      <h1 class="titulo-pagina">Catálogo</h1>
-
-      <!-- Filtros: busqueda, orden, stock y categorias -->
-      <section class="filtros">
-        <div class="filtros__fila">
-          <div class="campo campo--buscar">
-            <label for="buscar-catalogo">Buscar en el catálogo</label>
-            <input type="search" id="buscar-catalogo" placeholder="Ej: manga, figura, ramune" maxlength="60">
-          </div>
-
-          <div class="campo">
-            <label for="orden">Ordenar por</label>
-            <select id="orden">
-              <option value="novedad">Más nuevos</option>
-              <option value="precio-asc">Precio: menor a mayor</option>
-              <option value="precio-desc">Precio: mayor a menor</option>
-            </select>
-          </div>
-
-          <label class="check"><input type="checkbox" id="solo-stock"> Solo con stock</label>
+  <section class="filtros" aria-label="Filtros del catálogo">
+    <form method="get" action="{% url 'store:catalogo' %}">
+      <div class="filtros__fila">
+        <div class="campo campo--buscar">
+          <label for="buscar-catalogo">Buscar en el catálogo</label>
+          <input type="search" id="buscar-catalogo" name="q" value="{{ q }}" placeholder="Ej: manga, figura, ramune" maxlength="60">
         </div>
-
-        <div class="chips">
-          <button class="chip activo" type="button" data-categoria="todas">Todas</button>
-          <button class="chip" type="button" data-categoria="figuras">Figuras</button>
-          <button class="chip" type="button" data-categoria="mangas">Mangas</button>
-          <button class="chip" type="button" data-categoria="cartas">Cartas</button>
-          <button class="chip" type="button" data-categoria="refrescos">Refrescos</button>
-          <button class="chip" type="button" data-categoria="ofertas">Ofertas</button>
+        <div class="campo">
+          <label for="orden">Ordenar por</label>
+          <select id="orden" name="orden">
+            <option value="novedad"{% if orden == "novedad" %} selected{% endif %}>Más nuevos</option>
+            <option value="precio-asc"{% if orden == "precio-asc" %} selected{% endif %}>Precio: menor a mayor</option>
+            <option value="precio-desc"{% if orden == "precio-desc" %} selected{% endif %}>Precio: mayor a menor</option>
+          </select>
         </div>
-      </section>
+        <label class="check">
+          <input type="checkbox" name="solo_stock" value="1"{% if solo_stock %} checked{% endif %}>
+          Solo con stock
+        </label>
+        <label class="check">
+          <input type="checkbox" name="oferta" value="1"{% if oferta %} checked{% endif %}>
+          Solo ofertas
+        </label>
+        <input type="hidden" name="categoria" value="{{ categoria_seleccionada }}">
+        <button class="boton boton--chico" type="submit">Aplicar filtros</button>
+      </div>
+    </form>
 
-      <!-- Resultados (los productos se dibujan desde js/tienda.js) -->
-      <p class="resultados" id="resultados"></p>
-      <section class="grilla-productos" id="grilla-catalogo"></section>
-      <p class="aviso">Productos de ejemplo. Se reemplazarán por los del servidor cuando esté conectado.</p>
-    </div>
-  </main>
+    <nav class="chips" aria-label="Categorías">
+      <a class="chip{% if categoria_seleccionada == 'todas' and not oferta %} activo{% endif %}" href="{% url 'store:catalogo' %}">Todas</a>
+      {% for clave, etiqueta in categorias %}
+        <a class="chip{% if categoria_seleccionada == clave and not oferta %} activo{% endif %}" href="{% url 'store:catalogo' %}?categoria={{ clave }}">{{ etiqueta }}</a>
+      {% endfor %}
+      <a class="chip{% if oferta %} activo{% endif %}" href="{% url 'store:catalogo' %}?oferta=1">Ofertas</a>
+    </nav>
+  </section>
 
-  <!-- Pie de pagina (components/footer.html) -->
-  <footer id="footer"></footer>
-
-  <!-- Scripts: sin JavaScript escrito dentro del HTML -->
-  <script src="../js/componentes-respaldo.js"></script>
-  <script src="../js/productos-demo.js"></script>
-  <script src="../js/carrito.js"></script>
-  <script src="../js/seguridad.js"></script>
-  <script src="../js/validacion.js"></script>
-  <script src="../js/main.js"></script>
-  <script src="../js/tienda.js"></script>
-
-</body>
-</html>
+  <p class="resultados">
+    {% if total_productos == 1 %}1 producto encontrado{% else %}{{ total_productos }} productos encontrados{% endif %}
+  </p>
+  <section class="grilla-productos" aria-label="Productos">
+    {% for producto in productos %}
+      {% include "components/tarjeta-producto.html" with producto=producto %}
+    {% empty %}
+      <p class="vacio">No encontramos productos con esos filtros.</p>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

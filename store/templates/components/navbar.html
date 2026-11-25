@@ -1,50 +1,49 @@
-<!-- Barra superior reutilizable: logo, buscador, carrito y menu de categorias -->
-<!-- data-ruta: main.js lo convierte en un enlace correcto desde cualquier carpeta -->
-<div class="topbar">
-
-  <!-- Franja de avisos -->
-  <div class="topbar__aviso">Compra segura · Boleta con cada compra · Stock siempre actualizado</div>
+<header class="topbar">
+  <div class="topbar__aviso">Compra segura · Stock actualizado · Compras simuladas</div>
 
   <div class="topbar__main contenedor">
-
-    <!-- Boton de menu (solo se ve en celulares) -->
-    <button class="topbar__menu" type="button" data-menu aria-label="Abrir menú">☰</button>
-
-    <!-- Logo: vuelve al inicio -->
-    <a href="#" data-ruta="index.html" class="logo" aria-label="Ichiban Store, inicio">
+    <button class="topbar__menu" type="button" data-menu aria-expanded="false" aria-label="Abrir menú">☰</button>
+    <a href="{% url 'store:catalogo' %}" class="logo" aria-label="Ichiban Store, catálogo">
       <span class="logo__kanji">一番</span>
       <span class="logo__texto">Ichiban<small>Store</small></span>
     </a>
 
-    <!-- Buscador: envia la busqueda al catalogo -->
-    <form class="buscador" role="search" data-accion="pages/catalogo.html" method="get">
+    <form class="buscador" role="search" action="{% url 'store:catalogo' %}" method="get">
       <label for="buscar-menu" class="solo-lectores">Buscar productos</label>
-      <input type="search" id="buscar-menu" name="q" placeholder="Busca figuras, mangas, cartas o refrescos" maxlength="60">
+      <input type="search" id="buscar-menu" name="q" value="{{ request.GET.q }}" placeholder="Busca figuras, mangas, cartas o refrescos" maxlength="60">
       <button type="submit">Buscar</button>
     </form>
 
-    <!-- Ingresar y carrito -->
     <div class="acciones">
-      <a href="#" data-ruta="pages/login.html" class="accion accion--texto">Ingresar</a>
-      <a href="#" data-ruta="pages/carrito.html" class="accion">Carrito <span id="contador-carrito" class="contador">0</span></a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'store:perfil' %}" class="accion accion--texto">{{ user.username }}</a>
+        <form action="{% url 'store:cerrar_sesion' %}" method="post">
+          {% csrf_token %}
+          <button class="accion" type="submit">Salir</button>
+        </form>
+      {% else %}
+        <a href="{% url 'store:login' %}" class="accion accion--texto">Ingresar</a>
+      {% endif %}
+      <a href="{% url 'store:carrito' %}" class="accion">Carrito <span class="contador">{{ carrito_unidades }}</span></a>
     </div>
-
   </div>
 
-  <!-- Menu de categorias y secciones -->
   <nav class="menu" aria-label="Menú principal">
     <ul>
-      <li><a href="#" data-ruta="index.html">Inicio</a></li>
-      <li><a href="#" data-ruta="pages/catalogo.html">Catálogo</a></li>
-      <li><a href="#" data-ruta="pages/catalogo.html?categoria=figuras">Figuras</a></li>
-      <li><a href="#" data-ruta="pages/catalogo.html?categoria=mangas">Mangas</a></li>
-      <li><a href="#" data-ruta="pages/catalogo.html?categoria=cartas">Cartas</a></li>
-      <li><a href="#" data-ruta="pages/catalogo.html?categoria=refrescos">Refrescos</a></li>
-      <li><a href="#" data-ruta="pages/catalogo.html?oferta=1">Ofertas</a></li>
-      <li><a href="#" data-ruta="pages/mis-compras.html">Mis compras</a></li>
-      <li><a href="#" data-ruta="pages/perfil.html">Perfil</a></li>
-      <li><a href="#" data-ruta="pages/contacto.html">Contacto</a></li>
+      <li><a href="{% url 'store:catalogo' %}"{% if request.resolver_match.url_name == "catalogo" and not request.GET.categoria and not request.GET.oferta %} class="activo" aria-current="page"{% endif %}>Catálogo</a></li>
+      <li><a href="{% url 'store:catalogo' %}?categoria=figuras"{% if request.GET.categoria == "figuras" %} class="activo" aria-current="page"{% endif %}>Figuras</a></li>
+      <li><a href="{% url 'store:catalogo' %}?categoria=mangas"{% if request.GET.categoria == "mangas" %} class="activo" aria-current="page"{% endif %}>Mangas</a></li>
+      <li><a href="{% url 'store:catalogo' %}?categoria=cartas"{% if request.GET.categoria == "cartas" %} class="activo" aria-current="page"{% endif %}>Cartas</a></li>
+      <li><a href="{% url 'store:catalogo' %}?categoria=refrescos"{% if request.GET.categoria == "refrescos" %} class="activo" aria-current="page"{% endif %}>Refrescos</a></li>
+      <li><a href="{% url 'store:catalogo' %}?oferta=1"{% if request.GET.oferta == "1" %} class="activo" aria-current="page"{% endif %}>Ofertas</a></li>
+      {% if user.is_authenticated %}
+        <li><a href="{% url 'store:mis_compras' %}">Mis compras</a></li>
+        <li><a href="{% url 'store:perfil' %}">Perfil</a></li>
+      {% endif %}
+      {% if user.is_staff %}
+        <li><a href="{% url 'store:admin_panel' %}">Administración</a></li>
+      {% endif %}
+      <li><a href="{% url 'store:contacto' %}">Contacto</a></li>
     </ul>
   </nav>
-
-</div>
+</header>

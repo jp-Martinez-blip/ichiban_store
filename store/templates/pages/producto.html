@@ -1,69 +1,49 @@
-<!DOCTYPE html>
-<html lang="es">
+{% extends "base.html" %}
+{% load store_tags %}
 
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Producto | Ichiban Store</title>
+{% block title %}{{ producto.nombre }} | Ichiban Store{% endblock %}
 
-  <!-- Estilos: primero las variables, luego los estilos generales -->
-  <link rel="stylesheet" href="../css/variables.css">
-  <link rel="stylesheet" href="../css/styles.css">
-</head>
-
-<body data-base=".." data-pagina="producto">
-
-  <!-- Barra superior: logo, buscador y menu (components/navbar.html) -->
-  <div id="navbar"></div>
-
-  <!-- Contenido principal -->
-  <main>
-    <div class="contenedor">
-
-      <!-- Detalle del producto (se rellena desde js/tienda.js) -->
-      <section class="detalle" id="detalle-producto" hidden>
-
-        <div class="detalle__arte" id="detalle-arte"><span id="detalle-glifo"></span></div>
-
-        <div class="detalle__info">
-          <p class="etiqueta" id="detalle-categoria"></p>
-          <h1 id="nombre-producto"></h1>
-          <div class="precio" id="detalle-precio"></div>
-          <p class="stock" id="detalle-stock"></p>
-          <p id="detalle-descripcion"></p>
-
-          <!-- Compra: elige la cantidad y agrega al carrito -->
-          <form class="comprar" id="formulario-compra" data-validar="cantidad" novalidate>
-            <div class="campo campo--corto">
-              <label for="cantidad">Cantidad</label>
-              <input type="number" id="cantidad" name="cantidad" value="1" min="1" max="999" inputmode="numeric">
-              <span class="error" data-error-para="cantidad"></span>
-            </div>
-            <button class="boton" type="submit">Agregar al carrito</button>
-          </form>
-        </div>
-
-      </section>
-
-      <!-- Si el producto no existe -->
-      <p class="aviso" id="producto-no-encontrado" hidden>No encontramos este producto. <a href="catalogo.html">Volver al catálogo</a></p>
-
-      <!-- Resenas (components/resenas.html) -->
-      <section id="resenas"></section>
+{% block content %}
+<div class="contenedor">
+  <section class="detalle">
+    <div class="detalle__arte arte--{{ producto.categoria }}">
+      <span>{{ producto.categoria|glifo }}</span>
     </div>
-  </main>
+    <div class="detalle__info">
+      <p class="etiqueta">{{ producto.get_categoria_display }}</p>
+      <h1>{{ producto.nombre }}</h1>
+      <p class="precio">
+        <span class="precio__actual">{{ producto.precio|clp }}</span>
+        {% if producto.precio_anterior %}
+          <span class="precio__anterior">{{ producto.precio_anterior|clp }}</span>
+        {% endif %}
+      </p>
+      {% if producto.stock == 0 %}
+        <p class="stock stock--agotado">Agotado</p>
+      {% elif producto.stock == 1 %}
+        <p class="stock stock--bajo">Última unidad (1 disponible)</p>
+      {% elif producto.stock <= 3 %}
+        <p class="stock stock--bajo">Últimas {{ producto.stock }} unidades</p>
+      {% else %}
+        <p class="stock stock--ok">En stock ({{ producto.stock }} disponibles)</p>
+      {% endif %}
+      <p>{{ producto.descripcion|default:"Consulta los detalles de este producto con nuestro equipo." }}</p>
 
-  <!-- Pie de pagina (components/footer.html) -->
-  <footer id="footer"></footer>
+      {% if producto.stock %}
+        <form class="comprar" action="{% url 'store:carrito' %}" method="post">
+          {% csrf_token %}
+          <input type="hidden" name="accion" value="agregar">
+          <input type="hidden" name="producto_id" value="{{ producto.pk }}">
+          <div class="campo campo--corto">
+            <label for="cantidad">Cantidad</label>
+            <input type="number" id="cantidad" name="cantidad" value="1" min="1" max="{{ producto.stock }}" inputmode="numeric" required>
+          </div>
+          <button class="boton" type="submit">Agregar al carrito</button>
+        </form>
+      {% endif %}
+    </div>
+  </section>
 
-  <!-- Scripts: sin JavaScript escrito dentro del HTML -->
-  <script src="../js/componentes-respaldo.js"></script>
-  <script src="../js/productos-demo.js"></script>
-  <script src="../js/carrito.js"></script>
-  <script src="../js/seguridad.js"></script>
-  <script src="../js/validacion.js"></script>
-  <script src="../js/main.js"></script>
-  <script src="../js/tienda.js"></script>
-
-</body>
-</html>
+  {% include "components/resenas.html" %}
+</div>
+{% endblock %}

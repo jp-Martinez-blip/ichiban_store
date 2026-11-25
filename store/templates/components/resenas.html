@@ -1,21 +1,25 @@
-<!-- Seccion de resenas de un producto -->
 <section class="resenas">
   <h2>Reseñas</h2>
-
-  <!-- Lista donde se muestran las resenas (texto seguro, sin XSS) -->
   <div id="lista-resenas">
-    <p class="sin-resenas">Aún no hay reseñas. ¡Sé el primero en opinar!</p>
+    {% for resena in resenas %}
+      <p>{{ resena.comentario }}</p>
+    {% empty %}
+      <p class="sin-resenas">Aún no hay reseñas. ¡Sé el primero en opinar!</p>
+    {% endfor %}
   </div>
 
-  <!-- Formulario para escribir una resena -->
-  <form class="formulario" data-validar="resena" novalidate>
-
+  <form class="formulario" action="{% url 'store:producto' %}?id={{ producto.pk }}" method="post">
+    {% csrf_token %}
     <div class="campo">
-      <label for="comentario">Tu comentario</label>
-      <textarea id="comentario" name="comentario" rows="3" maxlength="500"></textarea>
-      <span class="error" data-error-para="comentario"></span>
+      <label for="{{ formulario_resena.comentario.id_for_label }}">Tu comentario</label>
+      {{ formulario_resena.comentario }}
+      {% for error in formulario_resena.comentario.errors %}
+        <span class="error">{{ error }}</span>
+      {% endfor %}
     </div>
-
+    {% for error in formulario_resena.non_field_errors %}
+      <p class="error">{{ error }}</p>
+    {% endfor %}
     <button class="boton" type="submit">Publicar reseña</button>
   </form>
 </section>

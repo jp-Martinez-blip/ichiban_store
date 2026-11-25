@@ -6,8 +6,6 @@ app_name = "store"
 
 urlpatterns = [
     path("", views.inicio, name="inicio"),
-    path("index.html", views.inicio, name="inicio_html"),
-    path("pages/index.html", views.inicio, name="inicio_pagina"),
     path("pages/catalogo.html", views.catalogo, name="catalogo"),
     path("pages/producto.html", views.producto, name="producto"),
     path("pages/carrito.html", views.carrito, name="carrito"),

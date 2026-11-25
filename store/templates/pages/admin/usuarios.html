@@ -1,58 +1,27 @@
-<!DOCTYPE html>
-<html lang="es">
+{% extends "base.html" %}
 
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Usuarios y roles | Ichiban Store</title>
+{% block title %}Gestión de usuarios | Ichiban Store{% endblock %}
 
-  <!-- Estilos: primero las variables, luego los estilos generales -->
-  <link rel="stylesheet" href="../../css/variables.css">
-  <link rel="stylesheet" href="../../css/styles.css">
-</head>
-
-<body data-base="../.." data-pagina="admin-usuarios">
-
-  <!-- Barra superior: logo, buscador y menu (components/navbar.html) -->
-  <div id="navbar"></div>
-
-  <!-- Contenido principal -->
-  <main>
-    <div class="contenedor">
-
-      <h1 class="titulo-pagina">Gestión de usuarios y roles</h1>
-      <nav class="admin-nav" aria-label="Administración">
-        <a href="panel.html">Panel</a>
-        <a href="productos.html">Productos</a>
-        <a href="inventario.html">Inventario</a>
-        <a href="ventas.html">Ventas</a>
-        <a href="usuarios.html" class="activo">Usuarios</a>
-        <a href="reportes.html">Reportes</a>
-      </nav>
-      <p class="aviso">Esta pantalla es solo de interfaz. El acceso real lo controla el servidor según el rol. Solo el administrador gestiona usuarios y roles.</p>
-      <br>
-      <div class="tabla-contenedor">
-        <table>
-          <thead><tr><th>Usuario</th><th>Correo</th><th>Rol</th></tr></thead>
-          <tbody>
-            <tr><td class="vacio-celda" colspan="3">Los usuarios se cargarán desde el servidor.</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </main>
-
-  <!-- Pie de pagina (components/footer.html) -->
-  <footer id="footer"></footer>
-
-  <!-- Scripts: sin JavaScript escrito dentro del HTML -->
-  <script src="../../js/componentes-respaldo.js"></script>
-  <script src="../../js/productos-demo.js"></script>
-  <script src="../../js/carrito.js"></script>
-  <script src="../../js/seguridad.js"></script>
-  <script src="../../js/validacion.js"></script>
-  <script src="../../js/main.js"></script>
-  <script src="../../js/tienda.js"></script>
-
-</body>
-</html>
+{% block content %}
+<div class="contenedor">
+  <h1 class="titulo-pagina">Gestión de usuarios</h1>
+  {% include "components/admin-nav.html" %}
+  <p class="aviso">Esta lista distingue cuentas de personal mediante la marca de acceso al panel de Django. Los roles diferenciados se definirán más adelante, si son necesarios.</p>
+  <div class="tabla-contenedor">
+    <table>
+      <thead><tr><th>Usuario</th><th>Correo</th><th>Acceso al panel</th></tr></thead>
+      <tbody>
+        {% for usuario in usuarios %}
+          <tr>
+            <td>{{ usuario.username }}</td>
+            <td>{{ usuario.email|default:"—" }}</td>
+            <td>{% if usuario.is_staff %}Personal{% else %}Cliente{% endif %}</td>
+          </tr>
+        {% empty %}
+          <tr><td class="vacio-celda" colspan="3">Todavía no hay usuarios registrados.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

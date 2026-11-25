@@ -1,65 +1,56 @@
-<!DOCTYPE html>
-<html lang="es">
+{% extends "base.html" %}
+{% load store_tags %}
 
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Carrito | Ichiban Store</title>
+{% block title %}Carrito | Ichiban Store{% endblock %}
 
-  <!-- Estilos: primero las variables, luego los estilos generales -->
-  <link rel="stylesheet" href="../css/variables.css">
-  <link rel="stylesheet" href="../css/styles.css">
-</head>
+{% block content %}
+<div class="contenedor">
+  <h1 class="titulo-pagina">Carrito de compras</h1>
 
-<body data-base=".." data-pagina="carrito">
-
-  <!-- Barra superior: logo, buscador y menu (components/navbar.html) -->
-  <div id="navbar"></div>
-
-  <!-- Contenido principal -->
-  <main>
-    <div class="contenedor">
-
-      <h1 class="titulo-pagina">Carrito de compras</h1>
-
-      <!-- Carrito vacio -->
-      <div id="carrito-vacio" hidden>
-        <p class="aviso">Tu carrito está vacío. <a href="catalogo.html">Ver el catálogo</a></p>
+  {% if filas_carrito %}
+    <div class="carrito">
+      <div class="tabla-contenedor">
+        <table>
+          <thead>
+            <tr><th>Producto</th><th>Precio</th><th>Cantidad</th><th>Subtotal</th><th>Acciones</th></tr>
+          </thead>
+          <tbody>
+            {% for fila in filas_carrito %}
+              <tr>
+                <td><a href="{% url 'store:producto' %}?id={{ fila.producto.pk }}">{{ fila.producto.nombre }}</a></td>
+                <td>{{ fila.producto.precio|clp }}</td>
+                <td>
+                  <form action="{% url 'store:carrito' %}" method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="accion" value="actualizar">
+                    <input type="hidden" name="producto_id" value="{{ fila.producto.pk }}">
+                    <label class="solo-lectores" for="cantidad-{{ fila.producto.pk }}">Cantidad de {{ fila.producto.nombre }}</label>
+                    <input id="cantidad-{{ fila.producto.pk }}" type="number" name="cantidad" value="{{ fila.cantidad }}" min="1" max="{{ fila.producto.stock }}" required>
+                    <button class="boton boton--chico" type="submit">Actualizar</button>
+                  </form>
+                </td>
+                <td>{{ fila.subtotal|clp }}</td>
+                <td>
+                  <form action="{% url 'store:carrito' %}" method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="accion" value="quitar">
+                    <input type="hidden" name="producto_id" value="{{ fila.producto.pk }}">
+                    <button class="boton boton--chico" type="submit">Quitar</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
       </div>
-
-      <!-- Carrito con productos -->
-      <div class="carrito" id="carrito-contenido" hidden>
-
-        <div class="tabla-contenedor">
-          <table>
-            <thead>
-              <tr><th>Producto</th><th>Precio</th><th>Cantidad</th><th>Subtotal</th><th></th></tr>
-            </thead>
-            <tbody id="carrito-filas"></tbody>
-          </table>
-        </div>
-
-        <aside class="resumen">
-          <div class="resumen__fila"><span>Total</span><span id="carrito-total">$0</span></div>
-          <button class="boton" type="button" disabled>Ir a pagar</button>
-          <small>El pago se conectará con una pasarela segura. El total y el stock se recalculan siempre en el servidor.</small>
-        </aside>
-
-      </div>
+      <aside class="resumen">
+        <div class="resumen__fila"><span>Total</span><span>{{ total_carrito|clp }}</span></div>
+        <p>La compra es simulada. El carrito no realiza pagos ni crea una venta.</p>
+        <a class="boton" href="{% url 'store:catalogo' %}">Seguir comprando</a>
+      </aside>
     </div>
-  </main>
-
-  <!-- Pie de pagina (components/footer.html) -->
-  <footer id="footer"></footer>
-
-  <!-- Scripts: sin JavaScript escrito dentro del HTML -->
-  <script src="../js/componentes-respaldo.js"></script>
-  <script src="../js/productos-demo.js"></script>
-  <script src="../js/carrito.js"></script>
-  <script src="../js/seguridad.js"></script>
-  <script src="../js/validacion.js"></script>
-  <script src="../js/main.js"></script>
-  <script src="../js/tienda.js"></script>
-
-</body>
-</html>
+  {% else %}
+    <p class="aviso">Tu carrito está vacío. <a href="{% url 'store:catalogo' %}">Ver el catálogo</a></p>
+  {% endif %}
+</div>
+{% endblock %}

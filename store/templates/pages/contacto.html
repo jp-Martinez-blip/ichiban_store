@@ -1,66 +1,32 @@
-<!DOCTYPE html>
-<html lang="es">
+{% extends "base.html" %}
 
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Contacto | Ichiban Store</title>
+{% block title %}Contacto | Ichiban Store{% endblock %}
 
-  <!-- Estilos: primero las variables, luego los estilos generales -->
-  <link rel="stylesheet" href="../css/variables.css">
-  <link rel="stylesheet" href="../css/styles.css">
-</head>
-
-<body data-base=".." data-pagina="contacto">
-
-  <!-- Barra superior: logo, buscador y menu (components/navbar.html) -->
-  <div id="navbar"></div>
-
-  <!-- Contenido principal -->
-  <main>
-    <div class="contenedor">
-
-      <h1 class="titulo-pagina">Contacto</h1>
-
-      <div class="dos-columnas">
-
-        <div class="panel">
-          <h2>Escríbenos</h2>
-          <p>¿Dudas sobre un producto, tu stock o tu compra? Déjanos tu mensaje y te responderemos pronto.</p>
-        </div>
-
-        <div class="panel">
-          <form class="formulario" data-validar="contacto" novalidate>
-        <div class="campo">
-          <label for="email">Tu correo</label>
-          <input type="email" id="email" name="email" >
-          <span class="error" data-error-para="email"></span>
-        </div>
-            <div class="campo">
-              <label for="mensaje">Mensaje</label>
-              <textarea id="mensaje" name="mensaje" rows="4" maxlength="1000"></textarea>
-              <span class="error" data-error-para="mensaje"></span>
-            </div>
-
-            <button class="boton" type="submit">Enviar</button>
-          </form>
-        </div>
-
-      </div>
+{% block content %}
+<div class="contenedor">
+  <h1 class="titulo-pagina">Contacto</h1>
+  <div class="dos-columnas">
+    <div class="panel">
+      <h2>Escríbenos</h2>
+      <p>¿Dudas sobre un producto, tu stock o tu compra? Déjanos tu mensaje y te responderemos pronto.</p>
     </div>
-  </main>
-
-  <!-- Pie de pagina (components/footer.html) -->
-  <footer id="footer"></footer>
-
-  <!-- Scripts: sin JavaScript escrito dentro del HTML -->
-  <script src="../js/componentes-respaldo.js"></script>
-  <script src="../js/productos-demo.js"></script>
-  <script src="../js/carrito.js"></script>
-  <script src="../js/seguridad.js"></script>
-  <script src="../js/validacion.js"></script>
-  <script src="../js/main.js"></script>
-  <script src="../js/tienda.js"></script>
-
-</body>
-</html>
+    <div class="panel">
+      <form class="formulario" method="post">
+        {% csrf_token %}
+        <div class="campo">
+          <label for="{{ formulario.email.id_for_label }}">Tu correo</label>
+          {{ formulario.email }}
+          {% for error in formulario.email.errors %}<span class="error">{{ error }}</span>{% endfor %}
+        </div>
+        <div class="campo">
+          <label for="{{ formulario.mensaje.id_for_label }}">Mensaje</label>
+          {{ formulario.mensaje }}
+          {% for error in formulario.mensaje.errors %}<span class="error">{{ error }}</span>{% endfor %}
+        </div>
+        {% for error in formulario.non_field_errors %}<p class="error">{{ error }}</p>{% endfor %}
+        <button class="boton" type="submit">Enviar</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

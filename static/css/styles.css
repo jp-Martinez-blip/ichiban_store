@@ -413,6 +413,7 @@ main { min-height: 60vh; }
   font: inherit;
   font-size: 0.92rem;
   cursor: pointer;
+  text-decoration: none;
 }
 
 .pestana:hover, .chip:hover { border-color: var(--color-primario); }
@@ -597,7 +598,7 @@ main { min-height: 60vh; }
 .campo select:focus,
 .campo textarea:focus { outline: 3px solid var(--color-tinta); outline-offset: 2px; border-color: var(--color-primario); }
 
-/* Mensaje de error bajo cada campo (lo llena validacion.js) */
+/* Mensajes de error de validación del servidor */
 .error { min-height: 1.2em; font-size: 0.85rem; font-weight: 700; color: var(--color-error); }
 .error:not(:empty)::before { content: "\26A0  "; }
 

@@ -1,0 +1,8 @@
+<nav class="admin-nav" aria-label="Administración">
+  <a href="{% url 'store:admin_panel' %}"{% if seccion_admin == "panel" %} class="activo"{% endif %}>Panel</a>
+  <a href="{% url 'store:admin_productos' %}"{% if seccion_admin == "productos" %} class="activo"{% endif %}>Productos</a>
+  <a href="{% url 'store:admin_inventario' %}"{% if seccion_admin == "inventario" %} class="activo"{% endif %}>Inventario</a>
+  <a href="{% url 'store:admin_ventas' %}"{% if seccion_admin == "ventas" %} class="activo"{% endif %}>Ventas</a>
+  <a href="{% url 'store:admin_usuarios' %}"{% if seccion_admin == "usuarios" %} class="activo"{% endif %}>Usuarios</a>
+  <a href="{% url 'store:admin_reportes' %}"{% if seccion_admin == "reportes" %} class="activo"{% endif %}>Reportes</a>
+</nav>

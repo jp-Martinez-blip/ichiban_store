@@ -8,6 +8,7 @@ from django.contrib.auth.forms import AuthenticationForm
 from django.db.models import Count, F, Sum
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from .forms import MensajeContactoForm, PerfilForm, RegistroForm, ResenaForm
@@ -98,7 +99,7 @@ def catalogo(request):
     texto = request.GET.get("q", "")[:60]
     texto_normalizado = _normalizar(texto.strip())
     if texto_normalizado:
-        # La normalización iguala mayúsculas y tildes como hacía tienda.js.
+        # La búsqueda compara ignorando mayúsculas y tildes.
         productos = [
             producto
             for producto in productos
@@ -266,6 +267,15 @@ def login_view(request):
     formulario = AuthenticationForm(request, data=datos)
     if request.method == "POST" and formulario.is_valid():
         auth_login(request, formulario.get_user())
+        destino = request.POST.get("next") or request.GET.get("next")
+        if not url_has_allowed_host_and_scheme(
+            destino,
+            allowed_hosts={request.get_host()},
+            require_https=request.is_secure(),
+        ):
+            destino = None
+        if destino:
+            return redirect(destino)
         return redirect("store:catalogo")
     return render(request, "pages/login.html", {"formulario": formulario})
 
@@ -304,6 +314,7 @@ def mis_compras(request):
 def admin_panel(request):
     productos = Producto.objects.all()
     contexto = {
+        "seccion_admin": "panel",
         "total_productos": productos.count(),
         "total_unidades": productos.aggregate(total=Sum("stock"))["total"] or 0,
         "productos_bajos": productos.filter(stock__gt=0, stock__lte=3).count(),
@@ -317,7 +328,7 @@ def admin_productos(request):
     return render(
         request,
         "pages/admin/productos.html",
-        {"productos": Producto.objects.all()},
+        {"productos": Producto.objects.all(), "seccion_admin": "productos"},
     )
 
 
@@ -326,7 +337,7 @@ def admin_inventario(request):
     return render(
         request,
         "pages/admin/inventario.html",
-        {"productos": Producto.objects.all()},
+        {"productos": Producto.objects.all(), "seccion_admin": "inventario"},
     )
 
 
@@ -353,7 +364,11 @@ def admin_reportes(request):
     return render(
         request,
         "pages/admin/reportes.html",
-        {"reportes": reportes, "valor_total": valor_total},
+        {
+            "reportes": reportes,
+            "valor_total": valor_total,
+            "seccion_admin": "reportes",
+        },
     )
 
 
@@ -362,10 +377,14 @@ def admin_usuarios(request):
     return render(
         request,
         "pages/admin/usuarios.html",
-        {"usuarios": User.objects.order_by("username")},
+        {"usuarios": User.objects.order_by("username"), "seccion_admin": "usuarios"},
     )
 
 
 @_requiere_administrador
 def admin_ventas(request):
-    return render(request, "pages/admin/ventas.html", {"ventas": []})
+    return render(
+        request,
+        "pages/admin/ventas.html",
+        {"seccion_admin": "ventas"},
+    )
