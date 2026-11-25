@@ -1,0 +1,67 @@
+# Archivos compilados de Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.pyc
+# Entornos virtuales
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Variables de entorno y configuración local sensible
+.env.*
+!.env.example
+local_settings.py
+*.secret
+*.key
+*.pem
+
+# Bases de datos locales
+*.sqlite3
+*.sqlite3-journal
+db.sqlite3
+db.sqlite3-journal
+
+# Archivos estáticos compilados y multimedia de usuarios
+/staticfiles/
+/media/
+
+# Logs y respaldos
+*.log
+*.log.*
+*.bak
+*.pot
+
+# Pruebas y cobertura de código
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+.pytest_cache/
+.mypy_cache/
+nosetests.xml
+coverage.xml
+
+# Celery (si aplica)
+celerybeat-schedule*
+celerybeat.pid
+
+# Editores e IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Sistema operativo
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+ehthumbs.db
