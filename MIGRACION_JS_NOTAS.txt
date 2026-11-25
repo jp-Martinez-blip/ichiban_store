@@ -1,0 +1,25 @@
+PASO 1 - MIGRACION DE LOGICA JS A DJANGO
+
+Implementado:
+- carrito.js: carrito guardado en la sesion Django; cantidades limitadas por stock y total calculado con Producto desde SQLite.
+- productos-demo.js: Producto ahora guarda categoria, descripcion, precio anterior y stock; la migracion 0003 carga los 12 productos de ejemplo solo si la tabla esta vacia.
+- tienda.js: vistas para catalogo, detalle, carrito y metricas de administracion.
+- validacion.js: validacion de servidor con formularios Django para registro, perfil, contacto y resenas; login delegado a AuthenticationForm.
+- seguridad.js: los datos se validan en el servidor y Django autoescapa variables al renderizar plantillas.
+- Rutas Django conectadas para las paginas existentes bajo /pages/ y vistas protegidas para administracion.
+
+Pendiente para el siguiente paso de integracion HTML:
+- Las plantillas actuales todavia cargan los scripts JS antiguos y no renderizan los contextos Django. Hay que cambiar enlaces, formularios, errores y listas a etiquetas {% url %}, {% static %}, {% csrf_token %} y bloques/iteraciones de Django; tambien quitar los scripts de demostracion para evitar que contradigan el backend.
+- componentes-respaldo.js y main.js manipulan el DOM, cargan componentes y gestionan el menu del navegador. No se convierten en vistas; navbar/footer/resenas deben pasar a {% include %}, URLs nombradas y, si se conserva el menu movil, una pequena mejora JS.
+- seguridad.js usa textContent/DOM. El equivalente de escape es el autoescape de las plantillas; no requiere una vista propia.
+- El filtrado de tienda.js normaliza tildes en Python, pero por ahora materializa los productos filtrados antes de buscar. Es correcto para el catalogo de ejemplo; para un catalogo grande conviene una estrategia de busqueda compatible con SQLite.
+
+Bloqueos de dominio/funcionalidad:
+- No existen modelos de venta, boleta ni detalle de compra. Por eso mis-compras y ventas aun muestran listas vacias; el checkout y el descuento definitivo de stock requieren definir esos modelos y las reglas de venta.
+- No existe una definicion de roles administrador/vendedor. Las vistas administrativas usan is_staff de Django; separar permisos de vendedor de administrador requiere acordar roles/grupos.
+- No hay pasarela de pago configurada; el carrito no cobra, crea una venta ni reserva stock.
+- No hay plantilla index.html. La ruta raiz y el enlace index.html redirigen al catalogo por ahora.
+
+Validacion:
+- Django 6.1.3 esta disponible en el entorno seleccionado de VS Code. El Python por defecto de la terminal no lo encuentra; ejecutar manage.py con el entorno ichiban.
+- La base db.sqlite3 tenia aplicada la migracion inicial y la tabla de productos vacia antes de este cambio.

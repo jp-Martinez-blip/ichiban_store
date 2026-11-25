@@ -1,3 +1,186 @@
+from django.contrib.auth import get_user_model
 from django.test import TestCase
+from django.urls import reverse
 
-# Create your tests here.
+from .models import MensajeContacto, Producto, Resena
+
+User = get_user_model()
+
+
+class CatalogoTests(TestCase):
+    def setUp(self):
+        self.manga = Producto.objects.create(
+            nombre="Manga Japonés",
+            categoria=Producto.Categoria.MANGAS,
+            precio=5000,
+            stock=4,
+        )
+        Producto.objects.create(
+            nombre="Figura de prueba",
+            categoria=Producto.Categoria.FIGURAS,
+            precio=9000,
+            precio_anterior=10000,
+            stock=0,
+        )
+
+    def test_inicio_redirige_al_catalogo(self):
+        respuesta = self.client.get("/")
+
+        self.assertRedirects(respuesta, reverse("store:catalogo"))
+
+    def test_busqueda_ignora_mayusculas_y_tildes(self):
+        respuesta = self.client.get(reverse("store:catalogo"), {"q": "japones"})
+
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertEqual(list(respuesta.context["productos"]), [self.manga])
+
+    def test_filtros_de_categoria_oferta_y_stock(self):
+        respuesta = self.client.get(
+            reverse("store:catalogo"),
+            {"categoria": "figuras", "oferta": "1", "solo_stock": "1"},
+        )
+
+        self.assertEqual(respuesta.status_code, 200)
+        productos = list(respuesta.context["productos"])
+        self.assertTrue(productos)
+        self.assertTrue(all(producto.stock > 0 for producto in productos))
+        self.assertTrue(all(producto.precio_anterior is not None for producto in productos))
+
+    def test_producto_inexistente_devuelve_404(self):
+        respuesta = self.client.get(reverse("store:producto"), {"id": "no-es-un-id"})
+
+        self.assertEqual(respuesta.status_code, 404)
+
+
+class CarritoTests(TestCase):
+    def setUp(self):
+        self.producto = Producto.objects.create(
+            nombre="Figura limitada",
+            categoria=Producto.Categoria.FIGURAS,
+            precio=2500,
+            stock=2,
+        )
+
+    def test_agregar_respeta_stock_y_total_se_calcula_desde_db(self):
+        url = reverse("store:carrito")
+        respuesta = self.client.post(
+            url,
+            {
+                "accion": "agregar",
+                "producto_id": self.producto.pk,
+                "cantidad": 5,
+            },
+        )
+
+        self.assertRedirects(respuesta, url)
+        carrito = self.client.session["ichiban_carrito"]
+        self.assertEqual(carrito, [{"id": self.producto.pk, "cantidad": 2}])
+
+        respuesta = self.client.get(url)
+        self.assertEqual(respuesta.context["total_carrito"], 5000)
+        self.assertEqual(respuesta.context["filas_carrito"][0]["cantidad"], 2)
+
+    def test_producto_que_quedo_sin_stock_se_elimina_del_carrito(self):
+        session = self.client.session
+        session["ichiban_carrito"] = [{"id": self.producto.pk, "cantidad": 1}]
+        session.save()
+        self.producto.stock = 0
+        self.producto.save()
+
+        respuesta = self.client.get(reverse("store:carrito"))
+
+        self.assertEqual(respuesta.context["filas_carrito"], [])
+        self.assertEqual(self.client.session["ichiban_carrito"], [])
+
+
+class FormulariosTests(TestCase):
+    def test_registro_crea_y_autentica_usuario(self):
+        respuesta = self.client.post(
+            reverse("store:registro"),
+            {
+                "username": "cliente123",
+                "email": "cliente@example.com",
+                "password1": "UnaclaveSegura987!",
+                "password2": "UnaclaveSegura987!",
+            },
+        )
+
+        self.assertRedirects(respuesta, reverse("store:catalogo"))
+        self.assertTrue(User.objects.filter(username="cliente123").exists())
+        self.assertTrue(respuesta.wsgi_request.user.is_authenticated)
+
+    def test_login_acepta_el_correo_del_formulario_actual(self):
+        User.objects.create_user(
+            username="cliente123",
+            email="cliente@example.com",
+            password="UnaclaveSegura987!",
+        )
+
+        respuesta = self.client.post(
+            reverse("store:login"),
+            {"email": "cliente@example.com", "password": "UnaclaveSegura987!"},
+        )
+
+        self.assertRedirects(respuesta, reverse("store:catalogo"))
+        self.assertTrue(respuesta.wsgi_request.user.is_authenticated)
+
+    def test_contacto_y_resena_se_guardan_con_validacion_de_servidor(self):
+        producto = Producto.objects.create(
+            nombre="Manga",
+            categoria=Producto.Categoria.MANGAS,
+            precio=4000,
+            stock=1,
+        )
+        respuesta_contacto = self.client.post(
+            reverse("store:contacto"),
+            {"email": "persona@example.com", "mensaje": "Consulta de stock"},
+        )
+        respuesta_resena = self.client.post(
+            reverse("store:producto"),
+            {"id": producto.pk, "comentario": "Muy bueno"},
+        )
+
+        self.assertRedirects(respuesta_contacto, reverse("store:contacto"))
+        self.assertEqual(MensajeContacto.objects.count(), 1)
+        self.assertRedirects(
+            respuesta_resena,
+            f"{reverse('store:producto')}?id={producto.pk}",
+        )
+        self.assertEqual(Resena.objects.count(), 1)
+
+
+class AdministracionTests(TestCase):
+    def test_panel_requiere_usuario_staff(self):
+        url = reverse("store:admin_panel")
+        respuesta_anonima = self.client.get(url)
+        self.assertRedirects(
+            respuesta_anonima,
+            f"{reverse('store:login')}?next={url}",
+        )
+
+        usuario = User.objects.create_user(username="cliente", password="clave12345")
+        self.client.force_login(usuario)
+        respuesta_cliente = self.client.get(url)
+        self.assertEqual(respuesta_cliente.status_code, 403)
+
+    def test_reportes_agregan_valor_de_inventario(self):
+        Producto.objects.create(
+            nombre="Figura",
+            categoria=Producto.Categoria.FIGURAS,
+            precio=3000,
+            stock=2,
+        )
+        administrador = User.objects.create_user(
+            username="admin",
+            password="clave12345",
+            is_staff=True,
+        )
+        self.client.force_login(administrador)
+
+        respuesta = self.client.get(reverse("store:admin_reportes"))
+
+        self.assertEqual(respuesta.status_code, 200)
+        valor_esperado = sum(
+            producto.stock * producto.precio for producto in Producto.objects.all()
+        )
+        self.assertEqual(respuesta.context["valor_total"], valor_esperado)
