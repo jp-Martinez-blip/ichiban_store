@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Eliminar producto | Ichiban Store{% endblock %}
+
+{% block content %}
+<div class="contenedor">
+  <h1 class="titulo-pagina">Eliminar producto</h1>
+  {% include "components/admin-nav.html" %}
+  <section class="panel">
+    <p>¿Seguro que quieres eliminar «{{ producto.nombre }}»?</p>
+    <p>Esta acción también eliminará las reseñas asociadas y no se puede deshacer.</p>
+    <form method="post">
+      {% csrf_token %}
+      <button class="boton" type="submit" name="confirmar" value="si">Sí, eliminar</button>
+      <a class="boton boton--secundario" href="{% url 'store:admin_productos' %}">Cancelar</a>
+    </form>
+  </section>
+</div>
+{% endblock %}

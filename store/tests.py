@@ -243,6 +243,77 @@ class AdministracionTests(TestCase):
         )
         self.assertEqual(respuesta.context["valor_total"], valor_esperado)
 
+    def test_staff_puede_crear_editar_y_eliminar_producto(self):
+        administrador = User.objects.create_user(
+            username="admin",
+            password="clave12345",
+            is_staff=True,
+        )
+        self.client.force_login(administrador)
+
+        respuesta_crear = self.client.post(
+            reverse("store:admin_producto_crear"),
+            {
+                "nombre": "Manga nuevo",
+                "categoria": Producto.Categoria.MANGAS,
+                "precio": 5000,
+                "precio_anterior": "",
+                "stock": 4,
+                "descripcion": "Edición de prueba",
+            },
+        )
+        producto = Producto.objects.get(nombre="Manga nuevo")
+        self.assertRedirects(respuesta_crear, reverse("store:admin_productos"))
+
+        respuesta_editar = self.client.post(
+            reverse("store:admin_producto_editar", args=[producto.pk]),
+            {
+                "nombre": "Manga actualizado",
+                "categoria": Producto.Categoria.MANGAS,
+                "precio": 6000,
+                "precio_anterior": 7000,
+                "stock": 3,
+                "descripcion": "Descripción actualizada",
+            },
+        )
+        producto.refresh_from_db()
+        self.assertRedirects(respuesta_editar, reverse("store:admin_productos"))
+        self.assertEqual(producto.nombre, "Manga actualizado")
+        self.assertEqual(producto.precio_anterior, 7000)
+
+        url_eliminar = reverse("store:admin_producto_eliminar", args=[producto.pk])
+        self.assertEqual(self.client.get(url_eliminar).status_code, 200)
+        respuesta_eliminar = self.client.post(url_eliminar, {"confirmar": "si"})
+        self.assertRedirects(respuesta_eliminar, reverse("store:admin_productos"))
+        self.assertFalse(Producto.objects.filter(pk=producto.pk).exists())
+
+    def test_usuario_no_staff_no_puede_usar_acciones_crud(self):
+        usuario = User.objects.create_user(username="cliente", password="clave12345")
+        producto = Producto.objects.create(
+            nombre="Figura",
+            categoria=Producto.Categoria.FIGURAS,
+            precio=3000,
+            stock=2,
+        )
+        self.client.force_login(usuario)
+
+        rutas = (
+            reverse("store:admin_producto_crear"),
+            reverse("store:admin_producto_editar", args=[producto.pk]),
+            reverse("store:admin_producto_eliminar", args=[producto.pk]),
+        )
+        for ruta in rutas:
+            with self.subTest(ruta=ruta):
+                respuesta = self.client.get(ruta)
+                self.assertEqual(respuesta.status_code, 403)
+
+        respuesta = self.client.post(
+            reverse("store:admin_producto_eliminar", args=[producto.pk]),
+            {"confirmar": "si"},
+        )
+        self.assertEqual(respuesta.status_code, 403)
+        self.assertTrue(Producto.objects.filter(pk=producto.pk).exists())
+
     def test_paginas_administrativas_renderizan_datos_desde_django(self):
         producto = Producto.objects.create(
             nombre="Figura de administración",

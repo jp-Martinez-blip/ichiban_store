@@ -3,7 +3,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import UserCreationForm
 from django.core.validators import RegexValidator
 
-from .models import MensajeContacto, Resena
+from .models import MensajeContacto, Producto, Resena
 
 User = get_user_model()
 
@@ -47,6 +47,26 @@ class ResenaForm(forms.ModelForm):
         fields = ("comentario",)
         widgets = {
             "comentario": forms.Textarea(attrs={"rows": 3, "maxlength": 500}),
+        }
+
+
+class ProductoForm(forms.ModelForm):
+    class Meta:
+        model = Producto
+        fields = (
+            "nombre",
+            "categoria",
+            "precio",
+            "precio_anterior",
+            "stock",
+            "descripcion",
+        )
+        widgets = {
+            "nombre": forms.TextInput(attrs={"maxlength": 150}),
+            "precio": forms.NumberInput(attrs={"min": 0}),
+            "precio_anterior": forms.NumberInput(attrs={"min": 0}),
+            "stock": forms.NumberInput(attrs={"min": 0}),
+            "descripcion": forms.Textarea(attrs={"rows": 4}),
         }
 
 

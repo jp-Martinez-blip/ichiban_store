@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}{{ titulo }} | Ichiban Store{% endblock %}
+
+{% block content %}
+<div class="contenedor">
+  <h1 class="titulo-pagina">{{ titulo }}</h1>
+  {% include "components/admin-nav.html" %}
+  <section class="panel">
+    {% if formulario.non_field_errors %}
+      {% for error in formulario.non_field_errors %}
+        <p class="error">{{ error }}</p>
+      {% endfor %}
+    {% endif %}
+    <form class="formulario" method="post">
+      {% csrf_token %}
+      {% for campo in formulario %}
+        <div class="campo">
+          <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+          {{ campo }}
+          {% for error in campo.errors %}
+            <p class="error">{{ error }}</p>
+          {% endfor %}
+        </div>
+      {% endfor %}
+      <div>
+        <button class="boton" type="submit">{{ texto_boton }}</button>
+        <a class="boton boton--secundario" href="{% url 'store:admin_productos' %}">Cancelar</a>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

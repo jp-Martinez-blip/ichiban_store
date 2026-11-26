@@ -7,7 +7,8 @@
 <div class="contenedor">
   <h1 class="titulo-pagina">Gestión de productos</h1>
   {% include "components/admin-nav.html" %}
-  <p class="aviso">Los productos se pueden crear y editar desde la administración de Django.</p>
+  <p class="aviso">Administra el catálogo de productos desde esta página.</p>
+  <p><a class="boton" href="{% url 'store:admin_producto_crear' %}">Crear producto</a></p>
   <div class="tabla-contenedor">
     <table>
       <thead><tr><th>Producto</th><th>Categoría</th><th>Precio</th><th>Stock</th><th>Acciones</th></tr></thead>
@@ -18,7 +19,10 @@
             <td>{{ producto.get_categoria_display }}</td>
             <td>{{ producto.precio|clp }}</td>
             <td>{{ producto.stock }}</td>
-            <td><a class="boton boton--chico" href="{% url 'admin:store_producto_change' producto.pk %}">Editar</a></td>
+            <td>
+              <a class="boton boton--chico" href="{% url 'store:admin_producto_editar' producto.pk %}">Editar</a>
+              <a class="boton boton--chico boton--secundario" href="{% url 'store:admin_producto_eliminar' producto.pk %}">Eliminar</a>
+            </td>
           </tr>
         {% empty %}
           <tr><td class="vacio-celda" colspan="5">Todavía no hay productos.</td></tr>

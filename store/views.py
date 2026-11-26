@@ -11,7 +11,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
-from .forms import MensajeContactoForm, PerfilForm, RegistroForm, ResenaForm
+from .forms import MensajeContactoForm, PerfilForm, ProductoForm, RegistroForm, ResenaForm
 from .models import Producto
 
 User = get_user_model()
@@ -329,6 +329,64 @@ def admin_productos(request):
         request,
         "pages/admin/productos.html",
         {"productos": Producto.objects.all(), "seccion_admin": "productos"},
+    )
+
+
+@_requiere_administrador
+def admin_producto_crear(request):
+    formulario = ProductoForm(request.POST or None)
+    if request.method == "POST" and formulario.is_valid():
+        producto = formulario.save()
+        messages.success(request, f"El producto «{producto.nombre}» fue creado.")
+        return redirect("store:admin_productos")
+    return render(
+        request,
+        "pages/admin/producto-form.html",
+        {
+            "formulario": formulario,
+            "seccion_admin": "productos",
+            "titulo": "Crear producto",
+            "texto_boton": "Crear producto",
+        },
+    )
+
+
+@_requiere_administrador
+def admin_producto_editar(request, producto_id):
+    producto = get_object_or_404(Producto, pk=producto_id)
+    formulario = ProductoForm(request.POST or None, instance=producto)
+    if request.method == "POST" and formulario.is_valid():
+        formulario.save()
+        messages.success(request, f"El producto «{producto.nombre}» fue actualizado.")
+        return redirect("store:admin_productos")
+    return render(
+        request,
+        "pages/admin/producto-form.html",
+        {
+            "formulario": formulario,
+            "producto": producto,
+            "seccion_admin": "productos",
+            "titulo": "Editar producto",
+            "texto_boton": "Guardar cambios",
+        },
+    )
+
+
+@_requiere_administrador
+def admin_producto_eliminar(request, producto_id):
+    producto = get_object_or_404(Producto, pk=producto_id)
+    if request.method == "POST":
+        if request.POST.get("confirmar") == "si":
+            nombre = producto.nombre
+            producto.delete()
+            messages.success(request, f"El producto «{nombre}» fue eliminado.")
+        else:
+            messages.error(request, "Confirma la eliminación para continuar.")
+        return redirect("store:admin_productos")
+    return render(
+        request,
+        "pages/admin/producto-eliminar.html",
+        {"producto": producto, "seccion_admin": "productos"},
     )
 
 

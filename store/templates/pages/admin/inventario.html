@@ -6,7 +6,7 @@
 <div class="contenedor">
   <h1 class="titulo-pagina">Inventario y stock</h1>
   {% include "components/admin-nav.html" %}
-  <p class="aviso">El stock mostrado proviene de la base de datos. Para modificarlo, edita el producto desde la administración de Django.</p>
+  <p class="aviso">El stock mostrado proviene de la base de datos. Puedes modificarlo desde la gestión de productos.</p>
   <div class="tabla-contenedor">
     <table>
       <thead><tr><th>Producto</th><th>Stock actual</th><th>Estado</th><th>Ajustar</th></tr></thead>
@@ -24,7 +24,7 @@
                 <span class="etiqueta-estado etiqueta-estado--ok">En stock</span>
               {% endif %}
             </td>
-            <td><a href="{% url 'admin:store_producto_change' producto.pk %}">Editar stock</a></td>
+            <td><a href="{% url 'store:admin_producto_editar' producto.pk %}">Editar stock</a></td>
           </tr>
         {% empty %}
           <tr><td class="vacio-celda" colspan="4">Todavía no hay productos.</td></tr>
