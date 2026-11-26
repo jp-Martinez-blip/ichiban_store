@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 
 
@@ -52,3 +53,53 @@ class MensajeContacto(models.Model):
 
     def __str__(self):
         return f"Mensaje de {self.email}"
+
+
+class Venta(models.Model):
+    cliente = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="ventas",
+    )
+    cliente_nombre = models.CharField(max_length=150)
+    cliente_email = models.EmailField(blank=True)
+    total = models.PositiveBigIntegerField()
+    creada = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-creada", "-id"]
+
+    @property
+    def numero_boleta(self):
+        return f"BOL-{self.pk:06d}"
+
+    def __str__(self):
+        return self.numero_boleta
+
+
+class DetalleVenta(models.Model):
+    venta = models.ForeignKey(
+        Venta,
+        on_delete=models.CASCADE,
+        related_name="detalles",
+    )
+    producto = models.ForeignKey(
+        Producto,
+        on_delete=models.SET_NULL,
+        related_name="detalles_venta",
+        null=True,
+        blank=True,
+    )
+    nombre_producto = models.CharField(max_length=150)
+    precio_unitario = models.PositiveIntegerField()
+    cantidad = models.PositiveIntegerField()
+
+    class Meta:
+        ordering = ["id"]
+
+    @property
+    def subtotal(self):
+        return self.precio_unitario * self.cantidad
+
+    def __str__(self):
+        return f"{self.nombre_producto} × {self.cantidad}"

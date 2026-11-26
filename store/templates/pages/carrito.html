@@ -45,7 +45,16 @@
       </div>
       <aside class="resumen">
         <div class="resumen__fila"><span>Total</span><span>{{ total_carrito|clp }}</span></div>
-        <p>La compra es simulada. El carrito no realiza pagos ni crea una venta.</p>
+        <p>La compra es simulada: no se realizará ningún cobro.</p>
+        {% if user.is_authenticated %}
+          <form action="{% url 'store:carrito' %}" method="post">
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="comprar">
+            <button class="boton" type="submit">Comprar</button>
+          </form>
+        {% else %}
+          <a class="boton" href="{% url 'store:login' %}?next={% url 'store:carrito' %}">Ingresar para comprar</a>
+        {% endif %}
         <a class="boton" href="{% url 'store:catalogo' %}">Seguir comprando</a>
       </aside>
     </div>

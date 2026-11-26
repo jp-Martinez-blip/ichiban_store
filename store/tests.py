@@ -2,7 +2,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import MensajeContacto, Producto, Resena
+from .models import DetalleVenta, MensajeContacto, Producto, Resena, Venta
 
 User = get_user_model()
 
@@ -125,6 +125,129 @@ class CarritoTests(TestCase):
             self.client.session["ichiban_carrito"],
             [{"id": self.producto.pk, "cantidad": 1}],
         )
+
+    def test_comprar_exige_inicio_de_sesion_y_conserva_el_carrito(self):
+        session = self.client.session
+        session["ichiban_carrito"] = [{"id": self.producto.pk, "cantidad": 1}]
+        session.save()
+
+        respuesta_carrito = self.client.get(reverse("store:carrito"))
+        self.assertContains(respuesta_carrito, "Ingresar para comprar")
+        self.assertNotContains(respuesta_carrito, ">Comprar</button>")
+
+        respuesta = self.client.post(
+            reverse("store:carrito"),
+            {"accion": "comprar"},
+        )
+
+        self.assertRedirects(
+            respuesta,
+            f"{reverse('store:login')}?next={reverse('store:carrito')}",
+        )
+        self.assertEqual(self.producto.stock, 2)
+        self.assertEqual(Venta.objects.count(), 0)
+        self.assertEqual(
+            self.client.session["ichiban_carrito"],
+            [{"id": self.producto.pk, "cantidad": 1}],
+        )
+
+        cliente = User.objects.create_user(username="comprador")
+        self.client.force_login(cliente)
+        respuesta_autenticado = self.client.get(reverse("store:carrito"))
+        self.assertContains(respuesta_autenticado, ">Comprar</button>")
+
+    def test_compra_registra_boleta_detalles_descuenta_stock_y_vacia_carrito(self):
+        cliente = User.objects.create_user(
+            username="comprador",
+            email="comprador@example.com",
+            password="ClaveSegura987!",
+        )
+        self.client.force_login(cliente)
+        session = self.client.session
+        session["ichiban_carrito"] = [{"id": self.producto.pk, "cantidad": 2}]
+        session.save()
+
+        respuesta = self.client.post(
+            reverse("store:carrito"),
+            {"accion": "comprar"},
+        )
+
+        venta = Venta.objects.get(cliente=cliente)
+        detalle = venta.detalles.get()
+        self.assertRedirects(
+            respuesta,
+            reverse("store:venta_detalle", args=[venta.pk]),
+        )
+        self.producto.refresh_from_db()
+        self.assertEqual(self.producto.stock, 0)
+        self.assertEqual(venta.total, 5000)
+        self.assertEqual(venta.numero_boleta, f"BOL-{venta.pk:06d}")
+        self.assertEqual(detalle.nombre_producto, "Figura limitada")
+        self.assertEqual(detalle.precio_unitario, 2500)
+        self.assertEqual(detalle.cantidad, 2)
+        self.assertEqual(detalle.subtotal, 5000)
+        self.assertEqual(self.client.session["ichiban_carrito"], [])
+
+        respuesta_boleta = self.client.get(
+            reverse("store:venta_detalle", args=[venta.pk])
+        )
+        self.assertContains(respuesta_boleta, "¡Gracias por tu compra!")
+        self.assertContains(respuesta_boleta, venta.numero_boleta)
+
+        respuesta_historial = self.client.get(reverse("store:mis_compras"))
+        self.assertContains(respuesta_historial, venta.numero_boleta)
+
+    def test_compra_con_stock_insuficiente_no_crea_venta_ni_descontara_stock(self):
+        segundo_producto = Producto.objects.create(
+            nombre="Manga escaso",
+            categoria=Producto.Categoria.MANGAS,
+            precio=4000,
+            stock=1,
+        )
+        cliente = User.objects.create_user(username="comprador")
+        self.client.force_login(cliente)
+        session = self.client.session
+        session["ichiban_carrito"] = [
+            {"id": self.producto.pk, "cantidad": 1},
+            {"id": segundo_producto.pk, "cantidad": 2},
+        ]
+        session.save()
+
+        respuesta = self.client.post(
+            reverse("store:carrito"),
+            {"accion": "comprar"},
+        )
+
+        self.assertRedirects(respuesta, reverse("store:carrito"))
+        self.producto.refresh_from_db()
+        segundo_producto.refresh_from_db()
+        self.assertEqual(self.producto.stock, 2)
+        self.assertEqual(segundo_producto.stock, 1)
+        self.assertEqual(Venta.objects.count(), 0)
+        self.assertEqual(DetalleVenta.objects.count(), 0)
+
+    def test_borrar_producto_no_elimina_su_informacion_historica_de_boleta(self):
+        cliente = User.objects.create_user(username="comprador")
+        venta = Venta.objects.create(
+            cliente=cliente,
+            cliente_nombre="comprador",
+            cliente_email="",
+            total=2500,
+        )
+        detalle = DetalleVenta.objects.create(
+            venta=venta,
+            producto=self.producto,
+            nombre_producto=self.producto.nombre,
+            precio_unitario=self.producto.precio,
+            cantidad=1,
+        )
+
+        self.producto.delete()
+
+        detalle.refresh_from_db()
+        self.assertIsNone(detalle.producto)
+        self.assertEqual(detalle.nombre_producto, "Figura limitada")
+        self.assertEqual(detalle.subtotal, 2500)
 
 
 class FormulariosTests(TestCase):
@@ -334,13 +457,62 @@ class AdministracionTests(TestCase):
             ("store:admin_inventario", producto.nombre),
             ("store:admin_reportes", "Valor del inventario"),
             ("store:admin_usuarios", "admin@example.com"),
-            ("store:admin_ventas", "El registro de ventas y boletas queda pendiente"),
+            ("store:admin_ventas", "Aún no hay ventas registradas"),
         )
         for nombre_ruta, contenido in rutas:
             with self.subTest(ruta=nombre_ruta):
                 respuesta = self.client.get(reverse(nombre_ruta))
                 self.assertEqual(respuesta.status_code, 200)
                 self.assertContains(respuesta, contenido)
+
+    def test_ventas_administra_muestra_boletas_y_detalles(self):
+        cliente = User.objects.create_user(username="comprador")
+        venta = Venta.objects.create(
+            cliente=cliente,
+            cliente_nombre="comprador",
+            cliente_email="comprador@example.com",
+            total=5000,
+        )
+        DetalleVenta.objects.create(
+            venta=venta,
+            nombre_producto="Manga de prueba",
+            precio_unitario=2500,
+            cantidad=2,
+        )
+        administrador = User.objects.create_user(
+            username="admin",
+            password="ClaveSegura987!",
+            is_staff=True,
+        )
+        self.client.force_login(administrador)
+
+        respuesta_ventas = self.client.get(reverse("store:admin_ventas"))
+        respuesta_boleta = self.client.get(
+            reverse("store:venta_detalle", args=[venta.pk])
+        )
+
+        self.assertContains(respuesta_ventas, venta.numero_boleta)
+        self.assertContains(respuesta_ventas, "comprador@example.com")
+        self.assertContains(respuesta_boleta, "Manga de prueba")
+
+
+class VentaPrivacidadTests(TestCase):
+    def test_cliente_solo_puede_ver_sus_propias_boletas(self):
+        propietario = User.objects.create_user(username="propietario")
+        otro_cliente = User.objects.create_user(username="otro")
+        venta = Venta.objects.create(
+            cliente=propietario,
+            cliente_nombre="propietario",
+            cliente_email="",
+            total=1000,
+        )
+        url_boleta = reverse("store:venta_detalle", args=[venta.pk])
+
+        self.client.force_login(otro_cliente)
+        self.assertEqual(self.client.get(url_boleta).status_code, 403)
+
+        self.client.force_login(propietario)
+        self.assertEqual(self.client.get(url_boleta).status_code, 200)
 
 
 class PaginasIntegradasTests(TestCase):

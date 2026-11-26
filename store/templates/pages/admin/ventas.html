@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load store_tags %}
 
 {% block title %}Ventas simuladas | Ichiban Store{% endblock %}
 
@@ -6,6 +7,25 @@
 <div class="contenedor">
   <h1 class="titulo-pagina">Ventas simuladas</h1>
   {% include "components/admin-nav.html" %}
-  <p class="aviso">El registro de ventas y boletas queda pendiente para una etapa posterior. El carrito actual no genera compras.</p>
+  <div class="tabla-contenedor">
+    <table>
+      <thead>
+        <tr><th>N.º boleta</th><th>Cliente</th><th>Fecha</th><th>Total</th><th>Detalle</th></tr>
+      </thead>
+      <tbody>
+        {% for venta in ventas %}
+          <tr>
+            <td>{{ venta.numero_boleta }}</td>
+            <td>{{ venta.cliente_nombre }}{% if venta.cliente_email %}<br>{{ venta.cliente_email }}{% endif %}</td>
+            <td>{{ venta.creada|date:"d/m/Y H:i" }}</td>
+            <td>{{ venta.total|clp }}</td>
+            <td><a href="{% url 'store:venta_detalle' venta.pk %}">Ver boleta</a></td>
+          </tr>
+        {% empty %}
+          <tr><td class="vacio-celda" colspan="5">Aún no hay ventas registradas.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </div>
 {% endblock %}

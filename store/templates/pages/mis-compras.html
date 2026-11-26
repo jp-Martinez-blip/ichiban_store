@@ -1,11 +1,29 @@
 {% extends "base.html" %}
+{% load store_tags %}
 
 {% block title %}Mis compras | Ichiban Store{% endblock %}
 
 {% block content %}
 <div class="contenedor">
   <h1 class="titulo-pagina">Mis compras</h1>
-  <p class="aviso">El historial de compras se habilitará cuando definamos las ventas simuladas y sus detalles. Por ahora puedes revisar y modificar tu carrito.</p>
-  <p><a class="boton" href="{% url 'store:carrito' %}">Ver carrito</a></p>
+  <div class="tabla-contenedor">
+    <table>
+      <thead>
+        <tr><th>N.º boleta</th><th>Fecha</th><th>Total</th><th>Detalle</th></tr>
+      </thead>
+      <tbody>
+        {% for compra in compras %}
+          <tr>
+            <td>{{ compra.numero_boleta }}</td>
+            <td>{{ compra.creada|date:"d/m/Y H:i" }}</td>
+            <td>{{ compra.total|clp }}</td>
+            <td><a href="{% url 'store:venta_detalle' compra.pk %}">Ver boleta</a></td>
+          </tr>
+        {% empty %}
+          <tr><td class="vacio-celda" colspan="4">Aún no tienes compras registradas.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </div>
 {% endblock %}

@@ -5,18 +5,25 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model, login as auth_login, logout as auth_logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth.views import redirect_to_login
+from django.db import transaction
 from django.db.models import Count, F, Sum
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from .forms import MensajeContactoForm, PerfilForm, ProductoForm, RegistroForm, ResenaForm
-from .models import Producto
+from .models import DetalleVenta, Producto, Venta
 
 User = get_user_model()
 CARRITO_SESSION_KEY = "ichiban_carrito"
 MAX_CANTIDAD_CARRITO = 999
+
+
+class CompraInvalida(Exception):
+    pass
 
 
 def _normalizar(texto):
@@ -166,6 +173,14 @@ def producto(request):
 
 
 def carrito(request):
+    if request.method == "POST" and request.POST.get("accion") == "comprar":
+        if not request.user.is_authenticated:
+            return redirect_to_login(
+                reverse("store:carrito"),
+                login_url=reverse("store:login"),
+            )
+        return _procesar_compra(request)
+
     carrito = _carrito_actual(request)
     if request.method == "POST":
         accion = request.POST.get("accion")
@@ -249,6 +264,91 @@ def carrito(request):
     )
 
 
+def _procesar_compra(request):
+    carrito_guardado = request.session.get(CARRITO_SESSION_KEY, [])
+    if not isinstance(carrito_guardado, list) or not carrito_guardado:
+        messages.error(request, "Tu carrito está vacío.")
+        return redirect("store:carrito")
+
+    cantidades = {}
+    for linea in carrito_guardado:
+        if not isinstance(linea, dict):
+            messages.error(request, "No se pudo validar el carrito. Revísalo e inténtalo otra vez.")
+            return redirect("store:carrito")
+        try:
+            producto_id = int(linea.get("id"))
+            cantidad = int(linea.get("cantidad"))
+        except (TypeError, ValueError):
+            messages.error(request, "No se pudo validar el carrito. Revísalo e inténtalo otra vez.")
+            return redirect("store:carrito")
+        if producto_id < 1 or cantidad < 1:
+            messages.error(request, "No se pudo validar el carrito. Revísalo e inténtalo otra vez.")
+            return redirect("store:carrito")
+        cantidades[producto_id] = cantidades.get(producto_id, 0) + cantidad
+        if cantidades[producto_id] > MAX_CANTIDAD_CARRITO:
+            messages.error(request, "La cantidad solicitada supera el límite permitido.")
+            return redirect("store:carrito")
+
+    try:
+        with transaction.atomic():
+            productos = {
+                producto.pk: producto
+                for producto in Producto.objects.select_for_update()
+                .filter(pk__in=cantidades)
+                .order_by("pk")
+            }
+            if len(productos) != len(cantidades):
+                raise CompraInvalida(
+                    "Un producto del carrito ya no está disponible. Revísalo e inténtalo otra vez."
+                )
+
+            total = 0
+            detalles = []
+            for producto_id, cantidad in cantidades.items():
+                producto = productos[producto_id]
+                if producto.stock < cantidad:
+                    raise CompraInvalida(
+                        f"Stock insuficiente para «{producto.nombre}». "
+                        "Ajustamos la disponibilidad; revisa tu carrito."
+                    )
+                total += producto.precio * cantidad
+                detalles.append(
+                    DetalleVenta(
+                        producto=producto,
+                        nombre_producto=producto.nombre,
+                        precio_unitario=producto.precio,
+                        cantidad=cantidad,
+                    )
+                )
+
+            for producto_id, cantidad in cantidades.items():
+                actualizado = Producto.objects.filter(
+                    pk=producto_id,
+                    stock__gte=cantidad,
+                ).update(stock=F("stock") - cantidad)
+                if actualizado != 1:
+                    raise CompraInvalida(
+                        f"El stock de «{productos[producto_id].nombre}» cambió. "
+                        "Revisa tu carrito e inténtalo otra vez."
+                    )
+
+            venta = Venta.objects.create(
+                cliente=request.user,
+                cliente_nombre=request.user.get_full_name() or request.user.get_username(),
+                cliente_email=request.user.email,
+                total=total,
+            )
+            for detalle in detalles:
+                detalle.venta = venta
+            DetalleVenta.objects.bulk_create(detalles)
+    except CompraInvalida as error:
+        messages.error(request, str(error))
+        return redirect("store:carrito")
+
+    _guardar_carrito(request, [])
+    return redirect("store:venta_detalle", venta_id=venta.pk)
+
+
 def contacto(request):
     formulario = MensajeContactoForm(request.POST or None)
     if request.method == "POST" and formulario.is_valid():
@@ -307,7 +407,21 @@ def cerrar_sesion(request):
 
 @login_required(login_url="/pages/login.html")
 def mis_compras(request):
-    return render(request, "pages/mis-compras.html", {"compras": []})
+    compras = Venta.objects.filter(cliente=request.user)
+    return render(request, "pages/mis-compras.html", {"compras": compras})
+
+
+@login_required(login_url="/pages/login.html")
+def venta_detalle(request, venta_id):
+    venta = get_object_or_404(
+        Venta.objects.select_related("cliente").prefetch_related("detalles"),
+        pk=venta_id,
+    )
+    if venta.cliente_id != request.user.pk and not request.user.is_staff:
+        from django.core.exceptions import PermissionDenied
+
+        raise PermissionDenied
+    return render(request, "pages/venta-detalle.html", {"venta": venta})
 
 
 @_requiere_administrador
@@ -444,5 +558,8 @@ def admin_ventas(request):
     return render(
         request,
         "pages/admin/ventas.html",
-        {"seccion_admin": "ventas"},
+        {
+            "ventas": Venta.objects.select_related("cliente"),
+            "seccion_admin": "ventas",
+        },
     )

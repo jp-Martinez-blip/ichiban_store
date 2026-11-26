@@ -1,24 +1,27 @@
-MIGRACION JS A DJANGO - ESTADO DESPUES DEL PASO 2
+MIGRACION JS A DJANGO - ESTADO DESPUES DEL PASO 3
 
 Implementado en el backend (paso 1):
-- El catalogo, detalle de producto, resenas, contacto, registro, inicio de sesion, perfil y carrito se procesan con vistas/formularios Django.
-- Los productos, resenas y mensajes de contacto se guardan en SQLite.
-- El carrito vive en la sesion, consulta productos/stock en la base de datos y no realiza cobros ni genera ventas.
-- La migracion 0003 carga los 12 productos de ejemplo solo si la tabla de productos estaba vacia.
-- Las pantallas de administracion muestran datos de la base de datos. El personal puede editar productos desde Django Admin.
+- Catalogo, detalle de producto, resenas, contacto, registro, inicio de sesion, perfil y carrito se procesan con vistas/formularios Django.
+- Los productos, resenas, mensajes de contacto, ventas y detalles de venta se guardan en SQLite.
+- La migracion 0003 carga los 12 productos de ejemplo solo si la tabla estaba vacia.
+- Las pantallas de administracion muestran datos de la base. El CRUD de productos esta en remupruebas.
 
 Integracion de plantillas (paso 2):
 - Las paginas heredan de templates/base.html; navbar, footer, resenas y navegacion de administracion son includes Django.
-- Enlaces y formularios usan URLs nombradas, recursos static y CSRF. Catalogo, carrito, producto, formularios y reportes leen datos/contexto del servidor.
-- Las plantillas ya no cargan los scripts JavaScript antiguos ni usan productos-demo.js/localStorage. Solo se conserva static/js/menu.js para abrir/cerrar el menu movil; este comportamiento del navegador no corresponde a una vista Python.
-- Se corrigio STATIC_URL para que los estilos y el script se resuelvan desde todas las rutas.
-- No existe index.html y no hay enlaces que lo usen. La ruta raiz / redirige directamente al catalogo.
+- Enlaces y formularios usan URLs nombradas, recursos static y CSRF. Las paginas usan datos/contexto del servidor.
+- Las plantillas ya no cargan los scripts JavaScript antiguos ni usan localStorage. Solo se conserva static/js/menu.js para el menu movil.
+- No existe index.html; la ruta raiz / redirige al catalogo.
 
-Pendiente por definicion funcional (no bloquea el catalogo/carrito actual):
-- No hay modelos de ventas, boletas ni detalles de compra. Mis compras y ventas explican que quedan pendientes; se pueden implementar mas adelante como ventas simuladas, sin pasarela de pago.
-- El carrito no tiene checkout, no crea una venta y no descuenta definitivamente el stock. El flujo de venta y sus reglas se definiran en una etapa posterior.
-- No se han definido roles separados de vendedor/administrador. Por ahora la zona administrativa usa el indicador is_staff de Django; no se han inventado reglas de rol.
+Ventas simuladas (paso 3):
+- El checkout procesa el carrito completo y requiere que el cliente tenga una sesion iniciada. Si es invitado, se le dirige al login y se conserva el carrito.
+- Confirmar compra crea una venta/boleta y sus detalles, descuenta el stock dentro de una transaccion y vacia el carrito.
+- Si un producto ya no tiene stock suficiente, no se registra una venta parcial ni se descuentan unidades de los demas productos.
+- Cada detalle conserva nombre y precio unitario de la compra. Si luego se elimina un producto, la boleta historica se conserva.
+- La compra redirige directamente al detalle de la boleta, que muestra “¡Gracias por tu compra!”.
+- Mis compras lista solo las ventas del cliente autenticado. La zona de ventas administrativa lista todas las boletas y permite ver el detalle.
+- El acceso administrativo sigue usando is_staff; no se han definido roles separados de vendedor/administrador.
+- No se realiza ningun cobro ni se integra una pasarela de pago.
 
 Validacion:
 - Django 6.1.3 esta disponible en el entorno seleccionado de VS Code. El Python por defecto de la terminal no lo encuentra; ejecutar manage.py con el entorno ichiban.
-- La base SQLite tiene las migraciones 0001, 0002 y 0003 aplicadas.
+- La migracion 0004 crea los modelos Venta y DetalleVenta.

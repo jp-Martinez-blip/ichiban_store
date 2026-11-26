@@ -14,6 +14,11 @@ urlpatterns = [
     path("pages/registro.html", views.registro, name="registro"),
     path("pages/perfil.html", views.perfil, name="perfil"),
     path("pages/mis-compras.html", views.mis_compras, name="mis_compras"),
+    path(
+        "pages/ventas/<int:venta_id>/boleta.html",
+        views.venta_detalle,
+        name="venta_detalle",
+    ),
     path("logout/", views.cerrar_sesion, name="cerrar_sesion"),
     path("pages/admin/panel.html", views.admin_panel, name="admin_panel"),
     path("pages/admin/productos.html", views.admin_productos, name="admin_productos"),
